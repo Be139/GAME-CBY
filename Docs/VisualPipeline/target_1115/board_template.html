@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEARTH 目标效果板</title>
+<style>
+:root{--bg:#0d111a;--panel:#151b28;--line:#27314a;--ink:#e6e9f2;--mute:#97a1b8;--warm:#ffb870;--cyan:#6fdcff;--red:#ff6b5e;--ok:#8fe0a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Microsoft YaHei UI","PingFang SC","Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em}
+h2{font-size:22px;margin:56px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:26px 0 8px}
+p{margin:8px 0}
+.sub{color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid;margin-right:6px;vertical-align:1px;white-space:nowrap}
+.t-real{color:var(--ok);border-color:#3c7a55}.t-block{color:var(--warm);border-color:#8a6338}.t-web{color:var(--cyan);border-color:#356f88}.t-todo{color:var(--red);border-color:#8a433d}
+.legend{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:16px 0}
+.legend li{margin:4px 0}
+nav{position:sticky;top:0;z-index:20;background:rgba(13,17,26,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px;display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--warm)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:18px 0}
+.card h3{margin:0 0 2px}
+.where{color:var(--mute);font-size:13px;margin-bottom:10px}
+.cmp{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000;user-select:none;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cmp .after{clip-path:inset(0 0 0 var(--x,50%))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.8);pointer-events:none}
+.cmp .bar::after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;font-size:11px;padding:3px 7px;border-radius:12px;white-space:nowrap}
+.cmp .lab{position:absolute;top:10px;font-size:12px;padding:2px 9px;border-radius:10px;background:rgba(0,0,0,.6);pointer-events:none}
+.cmp .lab.l{left:10px}.cmp .lab.r{right:10px;color:var(--warm)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.two ul{margin:4px 0;padding-left:20px}.two li{margin:3px 0;font-size:14.5px}
+.two h4{margin:0;font-size:13px;color:var(--mute);font-weight:600}
+@media(max-width:760px){.two{grid-template-columns:1fr}h1{font-size:24px}}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#1a2132;color:var(--mute);font-weight:600}
+.tw{overflow-x:auto}
+.script{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.script figure{margin:0}.script img{width:100%;display:block;border-radius:4px}
+.script .pal{display:flex;height:16px;margin-top:3px;border-radius:3px;overflow:hidden}.script .pal i{flex:1}
+.script figcaption{font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.3}
+@media(max-width:760px){.script{grid-template-columns:repeat(3,1fr)}}
+.q{background:#1a1f15;border:1px solid #4a5a34;border-radius:10px;padding:12px 16px;margin:10px 0}
+.q b{color:#cfe8a0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair figure{margin:0}.pair figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.pair img{width:100%;display:block;border-radius:8px}
+.pair.stack{grid-template-columns:1fr;gap:18px}.pair.stack figure:first-child{max-width:62%}
+@media(max-width:900px){.pair{grid-template-columns:1fr}.pair.stack figure:first-child{max-width:100%}}
+
+/* ---------- UI mock: sizes in 1920-wide design pixels via --p ---------- */
+.ui{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000 center/cover no-repeat;container-type:inline-size;font-family:Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;color:#eaf2ff;text-transform:uppercase;letter-spacing:.06em}
+.ui *{--p:calc(100cqw/1920)}
+.ui .abs{position:absolute}
+.ui .vig{inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(4,8,18,.72) 100%)}
+.ui .scan{inset:0;background:repeating-linear-gradient(0deg,rgba(140,220,255,.055) 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.ui .tint-c{inset:0;background:linear-gradient(180deg,rgba(40,120,170,.16),rgba(20,60,110,.06) 40%,rgba(40,120,170,.14))}
+.ui .glass{background:linear-gradient(135deg,rgba(28,36,56,.62),rgba(14,20,34,.34));backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.ui svg.fr{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ui svg.fr *{vector-effect:non-scaling-stroke;fill:none}
+.ui .lbl{font-size:calc(var(--p)*17);opacity:.78;letter-spacing:.16em}
+.ui .big{font-size:calc(var(--p)*40);font-weight:600;letter-spacing:.08em}
+.ui .mid{font-size:calc(var(--p)*26)}
+.ui .sm{font-size:calc(var(--p)*19)}
+.ui .w{color:#ffc98c;text-shadow:0 0 calc(var(--p)*14) rgba(255,170,90,.55)}
+.ui .c{color:#8fe6ff;text-shadow:0 0 calc(var(--p)*14) rgba(90,210,255,.6)}
+.ui .r{color:#ff7a6a;text-shadow:0 0 calc(var(--p)*12) rgba(255,90,70,.6)}
+.ui .dot{display:inline-block;width:calc(var(--p)*11);height:calc(var(--p)*11);border-radius:50%;background:currentColor;box-shadow:0 0 calc(var(--p)*12) currentColor;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.ui .ticks{height:calc(var(--p)*8);background:repeating-linear-gradient(90deg,currentColor 0 calc(var(--p)*2),transparent calc(var(--p)*2) calc(var(--p)*12));opacity:.55}
+.ui .plate{padding:calc(var(--p)*18) calc(var(--p)*26) calc(var(--p)*20) calc(var(--p)*30)}
+.ui .accent{position:absolute;left:0;top:calc(var(--p)*10);bottom:calc(var(--p)*10);width:calc(var(--p)*4);background:currentColor;box-shadow:0 0 calc(var(--p)*16) currentColor}
+.ui .key{display:inline-grid;place-items:center;min-width:calc(var(--p)*44);height:calc(var(--p)*44);padding:0 calc(var(--p)*10);border:calc(var(--p)*2) solid currentColor;border-radius:calc(var(--p)*6);font-size:calc(var(--p)*24);font-weight:700;box-shadow:0 0 calc(var(--p)*14) rgba(255,180,100,.45),inset 0 0 calc(var(--p)*10) rgba(255,180,100,.25)}
+.ui .sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,220,170,.22) 50%,transparent 60%);background-size:250% 100%;animation:sweep 3.2s linear infinite}
+@keyframes sweep{from{background-position:120% 0}to{background-position:-120% 0}}
+.ui .brk{position:absolute;width:calc(var(--p)*54);height:calc(var(--p)*54);border:calc(var(--p)*3) solid currentColor;opacity:.85}
+.ui .brk.tl{left:calc(var(--p)*26);top:calc(var(--p)*26);border-right:0;border-bottom:0}.ui .brk.tr{right:calc(var(--p)*26);top:calc(var(--p)*26);border-left:0;border-bottom:0}
+.ui .brk.bl{left:calc(var(--p)*26);bottom:calc(var(--p)*26);border-right:0;border-top:0}.ui .brk.br{right:calc(var(--p)*26);bottom:calc(var(--p)*26);border-left:0;border-top:0}
+.ui .row{display:grid;grid-template-columns:calc(var(--p)*110) 1fr;gap:calc(var(--p)*10);align-items:center;margin-top:calc(var(--p)*8)}
+.ui .chip{display:inline-block;border:calc(var(--p)*1.5) solid currentColor;padding:calc(var(--p)*3) calc(var(--p)*12);font-size:calc(var(--p)*16);letter-spacing:.14em;border-radius:calc(var(--p)*3)}
+.ui .bar{height:calc(var(--p)*6);background:rgba(140,220,255,.18);position:relative;overflow:hidden}
+.ui .bar i{position:absolute;left:0;top:0;bottom:0;width:62%;background:#8fe6ff;box-shadow:0 0 calc(var(--p)*10) #8fe6ff;animation:fill 4s ease-in-out infinite}
+@keyframes fill{0%{width:8%}80%,100%{width:82%}}
+.ui .mono{font-family:Consolas,monospace;text-transform:none;letter-spacing:0;font-size:calc(var(--p)*17);line-height:1.5;opacity:.85}
+.ui .stream{height:calc(var(--p)*150);overflow:hidden;mask-image:linear-gradient(transparent,#000 25%,#000 80%,transparent)}
+.ui .stream div{animation:roll 9s linear infinite}
+@keyframes roll{to{transform:translateY(-50%)}}
+.ui .wave{display:inline-flex;gap:calc(var(--p)*3);align-items:center;height:calc(var(--p)*26);vertical-align:middle;margin-left:calc(var(--p)*14)}
+.ui .wave i{width:calc(var(--p)*4);background:currentColor;border-radius:2px;animation:wv .9s ease-in-out infinite}
+.ui .wave i:nth-child(2){animation-delay:.12s}.ui .wave i:nth-child(3){animation-delay:.3s}.ui .wave i:nth-child(4){animation-delay:.21s}.ui .wave i:nth-child(5){animation-delay:.4s}
+@keyframes wv{0%,100%{height:20%}50%{height:100%}}
+.ui .ecg{width:100%;height:calc(var(--p)*34)}
+.ui .ecg path{stroke:#ffc98c;stroke-width:1.6;fill:none;stroke-dasharray:420;animation:ecg 2.2s linear infinite;filter:drop-shadow(0 0 3px rgba(255,170,90,.8))}
+@keyframes ecg{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+.ui .ret{left:50%;top:47%;width:calc(var(--p)*120);height:calc(var(--p)*120);transform:translate(-50%,-50%);border:calc(var(--p)*1.5) solid rgba(143,230,255,.5);border-radius:50%}
+.ui .ret::before,.ui .ret::after{content:"";position:absolute;background:rgba(143,230,255,.8)}
+.ui .ret::before{left:50%;top:-18%;bottom:-18%;width:1px}.ui .ret::after{top:50%;left:-18%;right:-18%;height:1px}
+.ui .opt{position:relative;display:flex;align-items:center;gap:calc(var(--p)*18);padding:calc(var(--p)*16) calc(var(--p)*22);margin-top:calc(var(--p)*14)}
+.ui .opt .let{display:grid;place-items:center;width:calc(var(--p)*46);height:calc(var(--p)*46);border:calc(var(--p)*2) solid currentColor;font-size:calc(var(--p)*26);font-weight:700}
+.ui .opt.on{background:linear-gradient(90deg,rgba(110,220,255,.42),rgba(110,220,255,.08));box-shadow:0 0 calc(var(--p)*30) rgba(90,210,255,.35),inset 0 0 0 calc(var(--p)*2) rgba(143,230,255,.9)}
+.ui .opt.off{background:rgba(14,22,36,.6);box-shadow:inset 0 0 0 calc(var(--p)*1.5) rgba(143,230,255,.3);opacity:.85}
+.ui .tilt-l{transform:perspective(calc(var(--p)*1400)) rotateY(7deg);transform-origin:left center}
+.ui .tilt-r{transform:perspective(calc(var(--p)*1400)) rotateY(-7deg);transform-origin:right center}
+</style>
+</head>
+<body>
+<main>
+<h1>HEARTH 目标效果板</h1>
+<p class="sub">2026-11-15 · 给你看"要做成什么样"，你提意见后再实施。这一页里的画面都没有写进场景，Unity 场景保持原样。</p>
+
+<nav><a href="#rules">总方向</a><a href="#scenes">全流程场景</a><a href="#city">城市与街道细节</a><a href="#ui">UI</a><a href="#script">色彩脚本</a><a href="#extra">我补充的点</a><a href="#ask">需要你定的事</a></nav>
+
+<div class="legend">
+<b>怎么看这页：</b>每张对比图可以左右拖动，左边是现在，右边是目标。
+<ul>
+<li><span class="tag t-real">引擎实拍</span>在 Unity 里用临时灯光和后期渲染出来的真实画面，正式做出来就是这个效果。</li>
+<li><span class="tag t-block">体块示意</span>用简单方盒加一张贴图临时摆的，只表示"这里要有什么、亮度和密度大概多少"，正式制作会换成模型。</li>
+<li><span class="tag t-web">网页样张</span>UI 是在网页里画的样张，叠在引擎画面上，表示风格和层次，还没有做进游戏。</li>
+<li><span class="tag t-todo">还没体现</span>样张里看不到、但计划要做的内容。</li>
+</ul>
+</div>
+
+<h2 id="rules">一、总方向</h2>
+<p><b>简化造型 + 电影感打光，保持现在的蓝调加暖光。</b>你已经认可这个方向，我按它定了三条全流程通用的规则，每个空间都照同一套做，保证游玩视频从头到尾水平一致：</p>
+<div class="tw"><table>
+<tr><th>规则</th><th>具体做法</th><th>为什么</th></tr>
+<tr><td>每个画面有一个最亮的主体</td><td>压低平均照明，只让故事重点最亮：大堂的暖光池、走廊的终端、17F03 的机器人屏幕、Lily 的门缝</td><td>玩家走到哪里都知道看哪里，视频每一段都有焦点</td></tr>
+<tr><td>灯要像灯，空气要看得见</td><td>灯具加光晕，吊灯和路灯加光锥，窗和百叶加光束，室外加远景雾</td><td>现在灯是一块平的白色，空间没有空气感，这是"素"的主要原因</td></tr>
+<tr><td>颜色按 7 : 2 : 1</td><td>七成蓝灰环境，两成暖色灯光，一成点缀色（青色给系统和屏幕，洋红只来自 HEARTH 广告牌，红色只给关机警告）</td><td>保住现有色彩倾向；次日早晨的房间是有意的例外，用浅暖日光表示时间变化</td></tr>
+</table></div>
+
+<h2 id="scenes">二、全流程场景（按游玩顺序）</h2>
+<p class="sub">共 14 个机位，覆盖从街道到自己家的整条路线。右侧"目标"用的是同一套后期和雾，再按空间加灯光。</p>
+@@SCENES@@
+
+<h2 id="city">三、城市与街道细节</h2>
+<p>我查了场景：大堂周围 110 米内，除了我们这栋楼，只有两栋远处的高楼，<b>街对面是空地</b>。所以从大堂玻璃看出去只有树和远处的楼，没有"人的尺度"的东西，这是街道显得空的根本原因。</p>
+<p>《赛博朋克 2077》这类城市看起来细节多，是因为它分三层做，每层的细节大小不同。我们照这个分层，只做游玩中看得到的范围：</p>
+<div class="tw"><table>
+<tr><th>层</th><th>距离</th><th>玩家在哪看到</th><th>要做的细节</th><th>做法</th></tr>
+<tr><td><b>近景</b></td><td>0–40 米</td><td>大堂玻璃外、出生点背后的广场</td><td>路面：斑马线、车道线、井盖、排水沟、路缘破损、积水反光<br>街道小物：自动售货机、自行车和车架、消防栓、信号灯、路牌、配电箱、快递柜、<b>机器人充电桩</b>、露天咖啡座<br>店面：招牌、雨棚、橱窗陈设、门口灯</td><td>小物用 AI 生成单件模型；路面用贴花；店面用 Unity 方盒加立面贴图和单件招牌</td></tr>
+<tr><td><b>中景</b></td><td>40–300 米</td><td>17 楼各户窗外、空中休息厅</td><td>低层楼顶：水箱、空调外机、天线、晾衣架<br>立面：窗户改成"窗形、少数亮、以暖色为主"，加几块大招牌和屏幕</td><td>楼顶小物用 AI 生成后重复摆放；窗户调现有着色器</td></tr>
+<tr><td><b>远景</b></td><td>300 米以外</td><td>封面、所有窗外</td><td>不加模型细节，只做剪影：远景雾让楼一层层变淡，地平线留一条暖色余晖，红色航空灯</td><td>只调雾、太阳和天空，原来的楼不动</td></tr>
+</table></div>
+<p>右侧目标图里的远景已经是引擎实拍（见上面"城市封面"和"空中休息厅"）。近景我先摆了体块示意：</p>
+<div class="pair">
+<figure><img src="@@row_E@@" alt=""><figcaption><span class="tag t-block">体块示意</span>街对面一排 3–5 层的店铺。其中 HEARTH CARE、UNIT REPAIR 是为世界观加的：这个城市里机器人是日常用品，街上有它的门店和维修铺。店名都是暂定的。</figcaption></figure>
+<figure><img src="@@L4_t2@@" alt=""><figcaption><span class="tag t-block">体块示意</span>从大堂里看出去：树后面有了亮着的店面，街道有了尺度。</figcaption></figure>
+</div>
+<h3>需要生成的模型（估算）</h3>
+<div class="tw"><table>
+<tr><th>用在哪</th><th>内容</th><th>件数</th></tr>
+<tr><td>街道近景</td><td>自动售货机、自行车、车架、消防栓、信号灯、路牌、配电箱、快递柜、机器人充电桩、露天桌椅、雨棚、卷帘门、立式招牌、护栏柱</td><td>约 16</td></tr>
+<tr><td>楼顶中景</td><td>水箱、空调外机、天线组、广告牌架</td><td>约 4</td></tr>
+<tr><td>大堂、电梯、走廊的建筑细节</td><td>前台背景墙标识、导视牌、电梯楼层显示屏和呼梯面板、门牌、护墙板、信报箱、消防箱</td><td>约 10</td></tr>
+<tr><td>各户补充的生活物件</td><td>按房间补，数量在逐间检查后定</td><td>约 12</td></tr>
+<tr><td colspan="2"><b>合计</b></td><td><b>约 42</b></td></tr>
+</table></div>
+<p class="sub">积分估算：42 件 × 每件 40 积分（Tripo 高细节图生模型）= 1,680 积分。11 月 1 日记录的余额是 1,760，实际余额开工前我会先查。件数是我按清单估的，逐间检查后会变。原来的高楼不用 AI 生成，这点不变。</p>
+
+<h2 id="ui">四、UI</h2>
+<p>现在的 UI 是"细线 + 纯色底板 + 平铺文字"，所有面板在同一个平面上，所以显得扁。目标是给它<b>材质、层次和动态</b>，内容一条不删：</p>
+<div class="tw"><table>
+<tr><th>手段</th><th>具体做法</th></tr>
+<tr><td>材质</td><td>面板改成磨砂玻璃：能透出后面的场景并模糊它，边缘有一条发光的色条</td></tr>
+<tr><td>层次</td><td>左右面板向内微微倾斜，像投在弧形镜片上；文字和边框带轻微外发光；画面四角压暗</td></tr>
+<tr><td>动态</td><td>状态点呼吸、按键提示有光扫过、心率是一条在走的曲线、数据流滚动、说话时有声波条</td></tr>
+<tr><td>两套视角区分开</td><td>人的视角（Mia 的眼镜）用暖色玻璃，干净克制；机器人的视角用青色机器视觉，带扫描线、取景框和准星。对应你定的阶段二"机器视觉"</td></tr>
+</table></div>
+
+<h3>A · 人的视角（眼镜 HUD）</h3>
+<div class="pair stack">
+<figure><img src="@@UI_H03@@" alt=""><figcaption>现在</figcaption></figure>
+<figure>
+<div class="ui" data-bg="H03">
+  <div class="abs vig"></div>
+  <div class="abs w" style="left:calc(var(--p)*60);top:calc(var(--p)*52);width:calc(var(--p)*470)">
+    <div class="glass plate tilt-l" style="position:relative">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 94,0 100,14 100,100 0,100" stroke="rgba(255,200,140,.55)"/></svg>
+      <i class="accent"></i>
+      <div class="lbl"><span class="dot"></span>&nbsp; Field Unit · Active</div>
+      <div class="big" style="margin-top:calc(var(--p)*6)">Mia · ID 7842</div>
+      <div class="ticks" style="margin-top:calc(var(--p)*12)"></div>
+    </div>
+  </div>
+  <div class="abs" style="right:calc(var(--p)*60);top:calc(var(--p)*52);width:calc(var(--p)*520);text-align:right">
+    <div class="glass plate tilt-r" style="position:relative;padding-right:calc(var(--p)*30)">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="6,0 100,0 100,100 0,100 0,14" stroke="rgba(230,240,255,.4)"/></svg>
+      <div class="lbl">◆ Current Task</div>
+      <div class="mid" style="margin-top:calc(var(--p)*8);font-weight:600">Go to Terminal 17F-01</div>
+      <div class="ticks" style="margin-top:calc(var(--p)*12);transform:scaleX(-1)"></div>
+    </div>
+  </div>
+  <div class="abs" style="left:calc(var(--p)*60);bottom:calc(var(--p)*56);width:calc(var(--p)*330)">
+    <div class="glass plate tilt-l" style="position:relative;padding-top:calc(var(--p)*12);padding-bottom:calc(var(--p)*14)">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 100,0 100,100 0,100" stroke="rgba(230,240,255,.3)"/></svg>
+      <div class="lbl">⌖ Location</div>
+      <div class="mid">17F Corridor</div>
+    </div>
+  </div>
+  <div class="abs w" style="left:50%;bottom:calc(var(--p)*150);transform:translateX(-50%);width:calc(var(--p)*560)">
+    <div class="glass" style="position:relative;padding:calc(var(--p)*16) calc(var(--p)*26);display:flex;align-items:center;justify-content:center;gap:calc(var(--p)*20);overflow:hidden">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="3,0 97,0 100,22 100,78 97,100 3,100 0,78 0,22" stroke="rgba(255,200,140,.75)"/></svg>
+      <div class="sweep"></div>
+      <span class="key">E</span><span class="mid" style="color:#fff;letter-spacing:.14em">Access Terminal</span>
+    </div>
+  </div>
+</div>
+<figcaption><span class="tag t-web">网页样张</span>目标：暖色磨砂玻璃，面板向内倾斜，按键提示有光扫过（这张是动的）</figcaption></figure>
+</div>
+
+<h3>B · 机器人的视角（回放）</h3>
+<div class="pair stack">
+<figure><img src="@@UI_H09@@" alt=""><figcaption>现在</figcaption></figure>
+<figure>
+<div class="ui" data-bg="H10">
+  <div class="abs tint-c"></div><div class="abs vig"></div><div class="abs scan"></div>
+  <i class="brk tl c"></i><i class="brk tr c"></i><i class="brk bl c"></i><i class="brk br c"></i>
+  <div class="abs ret"></div>
+  <div class="abs sm" style="left:50%;top:calc(var(--p)*30);transform:translateX(-50%);white-space:nowrap"><span class="r"><span class="dot"></span> REC</span> &nbsp;&nbsp; <span style="opacity:.85">Home Unit Feed · Live</span> &nbsp;&nbsp; <span class="c">02:47:13</span></div>
+  <div class="abs c" style="left:calc(var(--p)*84);top:calc(var(--p)*58)"><div class="lbl">Companion Unit · Active</div><div class="mid" style="font-weight:600">Unit 17F-01</div></div>
+  <div class="abs" style="left:calc(var(--p)*60);top:calc(var(--p)*170);width:calc(var(--p)*500)">
+    <div class="glass plate" style="position:relative;background:linear-gradient(135deg,rgba(8,24,40,.72),rgba(8,20,36,.42))">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 93,0 100,9 100,100 7,100 0,91" stroke="rgba(110,220,255,.7)"/></svg>
+      <div class="mid c" style="font-weight:600">Subject · Monitoring</div>
+      <div class="row sm"><span style="opacity:.7">Time</span><span>02:47</span></div>
+      <div class="row sm"><span style="opacity:.7">State</span><span>REM Anomaly</span></div>
+      <div class="row sm"><span style="opacity:.7">Heart</span><span class="w">62 → 89 ▲</span></div>
+      <svg class="ecg" viewBox="0 0 300 34" preserveAspectRatio="none"><path d="M0,20 H40 L48,6 L56,30 L62,20 H110 L118,4 L126,32 L132,20 H170 L176,5 L184,31 L190,20 H220 L226,3 L233,32 L239,20 H262 L267,4 L274,31 L279,20 H300"/></svg>
+      <div class="row sm"><span style="opacity:.7">Pupil</span><span>Rapid</span></div>
+      <div style="margin-top:calc(var(--p)*12)"><span class="chip w">Assessment · Nightmare · Stage II</span></div>
+    </div>
+  </div>
+  <div class="abs" style="right:calc(var(--p)*60);top:calc(var(--p)*170);width:calc(var(--p)*520)">
+    <div class="glass plate" style="position:relative;background:linear-gradient(135deg,rgba(8,24,40,.72),rgba(8,20,36,.42))">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="7,0 100,0 100,88 93,100 0,100 0,12" stroke="rgba(110,220,255,.7)"/></svg>
+      <div class="lbl">Synth Voice · Decision</div>
+      <div class="mid c" style="margin:calc(var(--p)*6) 0 calc(var(--p)*10);text-transform:none;letter-spacing:.03em">Initiate Soothing Sequence</div>
+      <div class="bar"><i></i></div>
+      <div class="sm" style="margin-top:calc(var(--p)*12);text-transform:none;letter-spacing:.02em;line-height:1.45">Early nightmare signs. Protocol: presence + low-band reassurance.</div>
+    </div>
+  </div>
+  <div class="abs c" style="left:calc(var(--p)*60);bottom:calc(var(--p)*110);width:calc(var(--p)*400)">
+    <div class="sm">//monitor bus · streaming</div>
+    <div class="mono stream"><div>0x47A2 REM_03<br>0x47A3 HR_89bpm<br>0x47A4 cmo_anx_72<br>0x47A5 parent_sleep<br>0x47A6 room_lux_02<br>0x47A7 ack_soothe -><br>0x47A2 REM_03<br>0x47A3 HR_89bpm<br>0x47A4 cmo_anx_72<br>0x47A5 parent_sleep<br>0x47A6 room_lux_02<br>0x47A7 ack_soothe -></div></div>
+  </div>
+  <div class="abs" style="left:50%;bottom:calc(var(--p)*120);transform:translateX(-50%);width:calc(var(--p)*900)">
+    <div class="w mid" style="display:inline-block;padding:calc(var(--p)*4) calc(var(--p)*18);background:rgba(40,26,14,.7);box-shadow:inset 0 0 0 calc(var(--p)*1.5) rgba(255,200,140,.7);font-weight:600">Noah<span class="wave"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="glass" style="position:relative;padding:calc(var(--p)*26) calc(var(--p)*34) calc(var(--p)*44);background:linear-gradient(180deg,rgba(6,16,28,.82),rgba(6,16,28,.6))">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 100,0 100,84 97,100 0,100" stroke="rgba(110,220,255,.6)"/></svg>
+      <div style="font-size:calc(var(--p)*34);text-transform:none;letter-spacing:.01em;font-family:'Segoe UI',sans-serif">Hello? Are you there?</div>
+      <div class="lbl abs" style="right:calc(var(--p)*34);bottom:calc(var(--p)*12)">Space · Continue</div>
+    </div>
+  </div>
+  <div class="abs lbl" style="left:50%;bottom:calc(var(--p)*40);transform:translateX(-50%);white-space:nowrap">Companion Unit · First Person · Monitoring Mode</div>
+</div>
+<figcaption><span class="tag t-web">网页样张</span>目标：青色机器视觉，扫描线、取景框、准星，心率曲线和数据流在动；人说的话保持暖色</figcaption></figure>
+</div>
+
+<h3>C · 选择界面</h3>
+<div class="pair stack">
+<figure><img src="@@UI_H12b@@" alt=""><figcaption>现在</figcaption></figure>
+<figure>
+<div class="ui" data-bg="H05">
+  <div class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(4,10,20,.25),rgba(4,8,18,.82))"></div>
+  <div class="abs lbl c" style="left:50%;top:calc(var(--p)*110);transform:translateX(-50%);white-space:nowrap">Entity Inspection · Companion Unit 17F-03 · Local Inspection</div>
+  <div class="abs" style="left:50%;top:calc(var(--p)*190);transform:translateX(-50%);width:calc(var(--p)*980)">
+    <div class="glass" style="position:relative;padding:calc(var(--p)*30) calc(var(--p)*36) calc(var(--p)*26);background:linear-gradient(180deg,rgba(8,22,38,.82),rgba(8,18,32,.62))">
+      <svg class="fr" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="0,0 96,0 100,10 100,100 4,100 0,90" stroke="rgba(110,220,255,.75)"/></svg>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="big c" style="font-size:calc(var(--p)*34)">17F-03 · Disposition</div><div class="lbl">Choose 1 of 2</div></div>
+      <div class="ticks c" style="margin-top:calc(var(--p)*10)"></div>
+      <div class="opt on"><span class="let">A</span><span class="mid" style="flex:1;font-weight:600">Restart the Unit Now</span><span class="chip c">Recommended</span></div>
+      <div class="opt off"><span class="let">B</span><span class="mid" style="flex:1">Hold Repair · 7 Day Human Observation</span></div>
+      <div class="lbl" style="margin-top:calc(var(--p)*22);display:flex;gap:calc(var(--p)*30);justify-content:flex-end;align-items:center"><span>▲▼ Select</span><span>Space · Confirm</span></div>
+    </div>
+  </div>
+</div>
+<figcaption><span class="tag t-web">网页样张</span>目标：背景压暗聚焦到面板，当前选项整条发光，推荐标签更明确</figcaption></figure>
+</div>
+<p class="sub">说明：样张里的字体是网页的替代字体，游戏里继续用现有字体组件统一管理。头顶身份标签、可拖动回放时间轴这类需要新功能的内容不在这次外观范围里。</p>
+
+<h2 id="script">五、色彩脚本</h2>
+<p>把全流程的目标画面排成一行，下面是每个画面的主色。这样能一眼检查：整体是不是同一个世界，以及从"温暖的大堂"到"机器视角的蓝"再到"冷暖冲突的家"有没有变化。</p>
+<div class="script">@@SCRIPT@@</div>
+<p class="sub">现在这一行的变化还偏小。实施时我会按三个阶段拉开：大堂和街道更暖，回放更青更冷，自己家用冷暖对撞。</p>
+
+<h2 id="extra">六、我补充的点</h2>
+<div class="tw"><table>
+<tr><th>发现</th><th>影响</th><th>建议</th></tr>
+<tr><td>游戏里的相机没有开抗锯齿，之前的截图是用 8 倍抗锯齿单独渲染的</td><td>录视频时窗户和细线会闪，和截图观感不一致</td><td>给游戏相机开抗锯齿，录制前实机确认</td></tr>
+<tr><td>机器人回放视角关着后期</td><td>回放段没有光晕和调色，和其他段落不是一个质感</td><td>打开，并给它单独的青色调</td></tr>
+<tr><td>电梯口靠灯光救不了</td><td>对比图里目标和现在几乎一样，因为那里只有一面灰墙和一扇门</td><td>补内容：楼层显示屏、发光的呼梯按钮、门套灯带、楼层标识</td></tr>
+<tr><td>视频是动的，场景现在全是静止的</td><td>再好的画面，镜头里没有东西在动也会显得死</td><td>加少量会动的东西：广告牌换画面、远处车灯、路口信号灯、空气里的浮尘、屏幕微闪</td></tr>
+<tr><td>机器人和人物</td><td>它们会出现在视频每一段，目前和场景的精细度差距明显</td><td>场景做完后单独排一轮；机器人先做屏幕发光和材质，这部分便宜而且已在 17F03 目标图里体现</td></tr>
+<tr><td>次日早晨的房间</td><td>这次只做了夜晚状态的目标</td><td>早晨用同一套规则另出一组：一束低角度暖色晨光加冷色阴影</td></tr>
+</table></div>
+
+<h2 id="ask">七、需要你定的事</h2>
+<div class="q"><b>1. 氛围强度：</b>光晕、光束和雾的浓度，现在这个程度可以，还是要更强或更克制？可以指着某一张说。</div>
+<div class="q"><b>2. 街道：</b>街对面做一排 3–5 层的店铺（含 HEARTH 门店和维修铺）这个方向可以吗？</div>
+<div class="q"><b>3. UI：</b>人的视角用暖色玻璃、机器人视角用青色机器视觉，这样分两套可以吗？倾斜、扫描线、动效哪些要保留？</div>
+<div class="q"><b>4. 生成模型：</b>约 42 件、约 1,680 Tripo 积分，是否同意按这个规模做？我会先给你完整清单再生成。</div>
+<div class="q"><b>5. Play 模式：</b>实施后需要进 Play 模式实机核对 UI 和动态效果，是否允许？</div>
+
+<script>
+document.querySelectorAll('.cmp').forEach(function(c){var i=c.querySelector('input');function s(){c.style.setProperty('--x',i.value+'%')}i.addEventListener('input',s);s()});
+document.querySelectorAll('.ui[data-bg]').forEach(function(u){var im=document.querySelector('img[data-id="'+u.dataset.bg+'_t2"]');if(im)u.style.backgroundImage='url('+im.src+')'});
+</script>
+</main>
+</body>
+</html>

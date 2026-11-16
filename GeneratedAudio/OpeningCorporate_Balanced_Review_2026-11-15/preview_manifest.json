@@ -1,0 +1,196 @@
+{
+  "batch": "Opening Corporate Voice 75% dry / 25% effect audition",
+  "effect": "Field Unit flanger difference chain with a lighter mix",
+  "mix": {
+    "dry": 0.75,
+    "special": 0.25
+  },
+  "filter": "[0:a]aresample=48000,aformat=channel_layouts=mono,asplit=3[dry][lead][fxin];[fxin]pan=stereo|c0=c0|c1=c0,flanger=delay=0:depth=6.22:regen=0:width=100:speed=7:shape=sinusoidal:phase=50:interp=quadratic,pan=mono|c0=0.5*c0+0.5*c1[flanged];[lead]volume=-1[inverted];[flanged][inverted]amix=inputs=2:weights='1 1':normalize=0[special];[dry][special]amix=inputs=2:weights='0.75 0.25':normalize=0,loudnorm=I=-18:LRA=7:TP=-2.0,loudnorm=I=-18:LRA=7:TP=-2.0[out]",
+  "encoding": {
+    "codec": "libmp3lame",
+    "sample_rate_hz": 48000,
+    "channels": 1,
+    "bit_rate_bps": 192000,
+    "id3_version": "2.3"
+  },
+  "expected_count": 7,
+  "items": [
+    {
+      "line_id": "Prologue_HEARTHCommercial_CorporateVoice_001",
+      "speaker": "Corporate Voice",
+      "text": "[bright, authoritative, warmly promotional] Welcome to HEARTH, the world's largest companion-unit service company.",
+      "source_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\HEARTH_FinalVoiceCollection_2026-07-31\\Prologue_HEARTHCommercial_CorporateVoice_001.mp3",
+      "source_sha256": "ac746a5a82caa5b2263a2c04e048ea233ec7306862027445a5c45faa48857dff",
+      "source_duration_seconds": 4.88,
+      "output_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\OpeningCorporate_Balanced_Review_2026-11-15\\Prologue_HEARTHCommercial_CorporateVoice_001__Dry75Fx25.mp3",
+      "output_sha256": "df6d7fe8efe2cf6c9aa2f39b701837e68a431f655a4a5e6c6f2d5aa9cc3a8823",
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 1,
+        "bit_rate_bps": 192000,
+        "duration_seconds": 4.88,
+        "format_name": "mp3"
+      },
+      "loudness": {
+        "integrated_lufs": -18.48,
+        "true_peak_dbtp": -3.29,
+        "loudness_range_lu": 0.7,
+        "threshold_lufs": -28.6
+      },
+      "status": "success"
+    },
+    {
+      "line_id": "Prologue_HEARTHCommercial_CorporateVoice_002",
+      "speaker": "Corporate Voice",
+      "text": "[calm, futuristic] Since 2035, advances in artificial intelligence have brought language comprehension, emotional recognition, and autonomous decision-making into large-scale companion-unit production.",
+      "source_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\HEARTH_FinalVoiceCollection_2026-07-31\\Prologue_HEARTHCommercial_CorporateVoice_002.mp3",
+      "source_sha256": "beabfdaea6a39276f9d955d9b29fdff071f219f6828059f70235d98e711c80dc",
+      "source_duration_seconds": 12.32,
+      "output_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\OpeningCorporate_Balanced_Review_2026-11-15\\Prologue_HEARTHCommercial_CorporateVoice_002__Dry75Fx25.mp3",
+      "output_sha256": "0549352542598ca4eb0dfa1d2986e1be6d253cca7afda6c20c00700b0f5233a3",
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 1,
+        "bit_rate_bps": 192000,
+        "duration_seconds": 12.32,
+        "format_name": "mp3"
+      },
+      "loudness": {
+        "integrated_lufs": -18.58,
+        "true_peak_dbtp": -3.62,
+        "loudness_range_lu": 1.3,
+        "threshold_lufs": -28.73
+      },
+      "status": "success"
+    },
+    {
+      "line_id": "Prologue_HEARTHCommercial_CorporateVoice_003",
+      "speaker": "Corporate Voice",
+      "text": "[warm, persuasive] Our units support family care, childhood learning, emotional health, and everyday communication—helping households address what feels too difficult to say, or too urgent to leave unanswered.",
+      "source_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\HEARTH_FinalVoiceCollection_2026-07-31\\Prologue_HEARTHCommercial_CorporateVoice_003.mp3",
+      "source_sha256": "303ca3a38c53d20e263e05ba3f3f5075e69d38a87ec583ecb5b4847d21b37c94",
+      "source_duration_seconds": 13.68,
+      "output_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\OpeningCorporate_Balanced_Review_2026-11-15\\Prologue_HEARTHCommercial_CorporateVoice_003__Dry75Fx25.mp3",
+      "output_sha256": "f5a8c7087caa5e9a5f80892d30325caca7c39bd520f3f13cd93c0b236bcfa6de",
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 1,
+        "bit_rate_bps": 192000,
+        "duration_seconds": 13.68,
+        "format_name": "mp3"
+      },
+      "loudness": {
+        "integrated_lufs": -18.67,
+        "true_peak_dbtp": -3.23,
+        "loudness_range_lu": 1.0,
+        "threshold_lufs": -29.11
+      },
+      "status": "success"
+    },
+    {
+      "line_id": "Prologue_HEARTHCommercial_CorporateVoice_004",
+      "speaker": "Corporate Voice",
+      "text": "[confident, data-driven] By 2045, nearly half of the world's households have welcomed a HEARTH product into their home.",
+      "source_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\HEARTH_FinalVoiceCollection_2026-07-31\\Prologue_HEARTHCommercial_CorporateVoice_004.mp3",
+      "source_sha256": "92062f8e7c14da6b343817504856988b9a1957aa162f222c703a802bbd118d82",
+      "source_duration_seconds": 6.0,
+      "output_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\OpeningCorporate_Balanced_Review_2026-11-15\\Prologue_HEARTHCommercial_CorporateVoice_004__Dry75Fx25.mp3",
+      "output_sha256": "052612ed2c3dcb270fdea0d8342bdf332738d6b182176aff2a2182586ef527d1",
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 1,
+        "bit_rate_bps": 192000,
+        "duration_seconds": 6.0,
+        "format_name": "mp3"
+      },
+      "loudness": {
+        "integrated_lufs": -18.46,
+        "true_peak_dbtp": -3.33,
+        "loudness_range_lu": 1.0,
+        "threshold_lufs": -28.46
+      },
+      "status": "success"
+    },
+    {
+      "line_id": "Prologue_HEARTHCommercial_CorporateVoice_005",
+      "speaker": "Corporate Voice",
+      "text": "[assured, visionary] By 2050, we expect companion support to be available in nearly every household.",
+      "source_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\HEARTH_FinalVoiceCollection_2026-07-31\\Prologue_HEARTHCommercial_CorporateVoice_005.mp3",
+      "source_sha256": "ca3d4ecc40a645b195c9af2bf940fb7028613493635e0a566a25d932b448909e",
+      "source_duration_seconds": 6.32,
+      "output_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\OpeningCorporate_Balanced_Review_2026-11-15\\Prologue_HEARTHCommercial_CorporateVoice_005__Dry75Fx25.mp3",
+      "output_sha256": "1f2570f425182197bb792ca5348e87e1f4817555e38a49d35a6f66a615915f88",
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 1,
+        "bit_rate_bps": 192000,
+        "duration_seconds": 6.32,
+        "format_name": "mp3"
+      },
+      "loudness": {
+        "integrated_lufs": -18.31,
+        "true_peak_dbtp": -2.47,
+        "loudness_range_lu": 1.2,
+        "threshold_lufs": -29.04
+      },
+      "status": "success"
+    },
+    {
+      "line_id": "Prologue_HEARTHCommercial_CorporateVoice_006",
+      "speaker": "Corporate Voice",
+      "text": "[warm, certain] A decade of service data shows that people and companion units work exceptionally well together—making family life steadier, more efficient, and easier to manage.",
+      "source_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\HEARTH_FinalVoiceCollection_2026-07-31\\Prologue_HEARTHCommercial_CorporateVoice_006.mp3",
+      "source_sha256": "2c23110c9c7c7856aa011f28f65050ba4e9c76c723b4ae5677f0ee33e5a5eb72",
+      "source_duration_seconds": 11.28,
+      "output_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\OpeningCorporate_Balanced_Review_2026-11-15\\Prologue_HEARTHCommercial_CorporateVoice_006__Dry75Fx25.mp3",
+      "output_sha256": "b748d80382ae76e91d361c848fe59ec9d34073e84a042792a290d701143b13d9",
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 1,
+        "bit_rate_bps": 192000,
+        "duration_seconds": 11.28,
+        "format_name": "mp3"
+      },
+      "loudness": {
+        "integrated_lufs": -18.81,
+        "true_peak_dbtp": -3.51,
+        "loudness_range_lu": 2.1,
+        "threshold_lufs": -28.97
+      },
+      "status": "success"
+    },
+    {
+      "line_id": "Prologue_HEARTHCommercial_CorporateVoice_007",
+      "speaker": "Corporate Voice",
+      "text": "[clear, polished brand sign-off] HEARTH. Communication, handled.",
+      "source_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\HEARTH_FinalVoiceCollection_2026-07-31\\Prologue_HEARTHCommercial_CorporateVoice_007.mp3",
+      "source_sha256": "24fb5c3c321eafe4dee23f32744c18893125f9d5e1e78b578a72fea8bd572a04",
+      "source_duration_seconds": 3.12,
+      "output_path": "D:\\UGit\\GAME-CBY\\GeneratedAudio\\OpeningCorporate_Balanced_Review_2026-11-15\\Prologue_HEARTHCommercial_CorporateVoice_007__Dry75Fx25.mp3",
+      "output_sha256": "3f9571d8f1350351ae19f467518413977d65bd47ac0126420e424dc85aee8dba",
+      "mp3": {
+        "codec": "mp3",
+        "sample_rate_hz": 48000,
+        "channels": 1,
+        "bit_rate_bps": 192000,
+        "duration_seconds": 3.12,
+        "format_name": "mp3"
+      },
+      "loudness": {
+        "integrated_lufs": -17.1,
+        "true_peak_dbtp": -2.24,
+        "loudness_range_lu": 0.5,
+        "threshold_lufs": -28.49
+      },
+      "status": "success"
+    }
+  ],
+  "success_count": 7,
+  "completed_at": "2026-11-16T02:49:13.042687+00:00"
+}

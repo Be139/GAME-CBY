@@ -1287,3 +1287,26 @@ casual_Female_K (9) -> REF_Wife_17F02_ExitOutside
 - 结尾：用户指出当前结局后的界面尚未设置完成。结束态、返回和重玩入口待制作；未指定新结局台词，不把录像结束后回到走廊视为正式收尾设计。
 
 本次仅记录制作意图及待修问题，没有修改场景、锚点、模型、字幕资产或运行时脚本。
+
+## 2026-11-15 游戏开头增加运镜片段（已实现框架，字幕未写）
+
+来源：用户当日口述。游戏原本从大堂黑幕直接淡入并开始 Field Unit 简报，用户认为开始得生硬，决定在场景里用几个移动镜头介绍世界观，合成 30 秒到 1 分钟的片段，之后配字幕，再通过转场回到现在的游戏开始画面，作为 Demo 的开头。
+
+- 新顺序：进入游戏 → 运镜片段（约 51 秒，可按 Space 跳过）→ 黑场 → 原有大堂开场（Field Unit 简报、Lily 留言等）不变。
+- 当前 8 个镜头：黄昏城市与 HEARTH 广告牌 → 大堂外街道 → 大堂里小女孩和公共陪伴单元 → 17 层空中休息厅和"NEVER MISS A GOODNIGHT"广告牌 → 17 层走廊和门口终端 → Noah 的房间 → 17F03 常开的陪伴单元 → 回到大堂，停在 Mia 的起始视角。最后一个镜头的终点就是 `Gameplay/Anchors/LobbyStartAnchor/ViewAnchor`，黑边在这个镜头里收起。
+- 涉及对象：`Gameplay/IntroCinematic`（`HearthIntroCinematic`）、`HearthLobbyFlowController` 的新字段 `introCinematic`。镜头和时长是第一版，用户会在场景里实际看过后再调。
+- 只是意图、尚未实现：片段的字幕和配音文本。正式对白唯一来源是 `HEARTH_Full_Game_Script_No_Audio_Tags_Native_English.md`，字幕要先写进正式稿再填入；现在各镜头的 Speaker 和 Caption 都是空的。配乐也未指定。
+- 这不是恢复 `Prologue_HEARTHCommercial`：没有恢复宣传片资产、对白或同步映射，只是新增一段场景内运镜。
+- 未进 Play 模式验证。镜头里的 Noah 房间、17F03 等空间在游戏刚启动时是否处于和预览相同的灯光与演员状态，需要实机确认。
+
+## 2026-11-15 开场旁白接入运镜、黑屏时间卡不再重复（已实现）
+
+来源：用户当日实机截图与口述。
+
+- 用户提供原先为开场准备的 7 句旁白和已生成的语音（`HEARTH_ElevenLabs_v3_API_Voice_Lines_Manual_Revision.jsonl` 中的 `Prologue_HEARTHCommercial`，说话人 Corporate Voice；音频在 `GeneratedAudio/HEARTH_FinalVoiceCollection_2026-07-31`），要求放进开场运镜，使用和游戏相同的字幕系统，不能快进，不能按 Space 跳句。这是用户明确要求重新接入序章台词，此前"当前游戏不包含序章"的约定就此更新。
+- 实现：7 个音频复制到 `Assets/Audio/HEARTH/Dialogue/FinalVoiceCollection_2026-07-31/`，新建对白资产 `Assets/Data/MinLoop/Dialogues/Prologue/Prologue_HEARTHCommercial.asset`，由 `HearthIntroCinematic` 在运镜期间交给 `MinLoopSubtitlePlayer` 播放。文本取自上述清单并去掉表演标签。正式无标签稿里目前没有这 7 句，所以对白同步工具不管理这份资产；要改台词需同时改这份资产，或把它补进正式稿。
+- 显示形式按用户要求：不显示说话人，不加对话框，只有文字，位置和大小同 Mia 的自然字幕。
+- 时长：旁白 63.4 秒，运镜改为 9 个镜头共 66.2 秒，镜头切换对齐句子：城市（第 1 句）→ 街道、大堂公共陪伴（第 2 句）→ Noah 房间、17F03 陪伴单元（第 3 句）→ 空中休息厅（第 4 句）→ 走廊（第 5 句）→ 大堂全景（第 6 句）→ 回到 Mia 起始视角（第 6 句结尾和第 7 句）。
+- 响度：7 句平均 −17.9 dB，其余 330 条语音中位数 −17.6 dB（Field Unit −17.8），相差 0.4 dB，未做调整。
+- 黑屏时间卡：原实现让中间的时间卡淡出和顶部常驻场景标题淡入同时进行，两行文字相同，所以黑屏上会同时看到两条。改为先淡出、再淡入。文字内容和出现时机不变。
+

@@ -258,6 +258,11 @@ def replace(args: argparse.Namespace) -> None:
             )
             + "\n"
         )
+    groups: dict[str, int] = {}
+    for entry in manifest["items"]:
+        group = entry["source_group"]
+        groups[group] = groups.get(group, 0) + 1
+    manifest["source_counts"] = groups
     manifest["updated_at"] = utc_now()
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if args.move_source and source != destination:

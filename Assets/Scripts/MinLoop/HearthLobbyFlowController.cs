@@ -43,6 +43,7 @@ public class HearthLobbyFlowController : MonoBehaviour
     [Header("Presentation")]
     [SerializeField] private MinLoopSubtitlePlayer subtitlePlayer;
     [SerializeField] private HearthScreenFader screenFader;
+    [SerializeField] private HearthIntroCinematic introCinematic;
     [SerializeField] private HearthLobbyHudOverlay hudOverlay;
     [SerializeField] private HearthFirstPersonHudController humanHud;
     [SerializeField] private HearthLocationProbe locationProbe;
@@ -160,6 +161,14 @@ public class HearthLobbyFlowController : MonoBehaviour
         // stop the shared subtitle player. Let those resets finish first so
         // the lobby becomes the final startup owner of dialogue playback.
         yield return null;
+
+        // Optional opening camera sequence. The screen fader set in Awake stays black underneath it,
+        // so the opening below starts exactly as it does without the sequence.
+        if (introCinematic != null && introCinematic.ShouldPlay)
+        {
+            yield return introCinematic.Play();
+        }
+
         if (autoStart && isActiveAndEnabled)
         {
             BeginOpening();

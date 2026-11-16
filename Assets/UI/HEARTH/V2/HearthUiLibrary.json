@@ -251,6 +251,18 @@
       "excludes": "切换中禁止操作；遮盖全部低层界面",
       "layer": "ViewTransition=32767",
       "status": "运行时流程对象；从 ViewSwitchController 定位，不作为新页面模板"
+    },
+    {
+      "id": "intro-cinematic",
+      "title": "开场运镜覆盖层",
+      "asset": "Assets/Scenes/SampleScene.unity",
+      "sceneObject": "Gameplay/IntroCinematic/IntroOverlayCanvas",
+      "owner": "HearthIntroCinematic（由 HearthLobbyFlowController 在大堂开场前调用）",
+      "appears": "进入游戏后、大堂开场之前播放一次；不能跳过",
+      "coexist": "旁白用正式字幕系统（Dialogue 层，自然字幕形式）叠在画面上",
+      "excludes": "播放期间盖住全部其他界面；结束后自行隐藏，大堂黑幕照常淡入",
+      "layer": "IntroCinematic=8400（低于 Dialogue 8500；播放期间把大堂启动黑幕清为 0，结束时放回）",
+      "status": "2026-11-15 新增；同日进 Play 探测通过（7 句旁白依次播放后进入大堂开场）"
     }
   ]
 }

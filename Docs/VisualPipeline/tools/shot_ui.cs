@@ -110,6 +110,23 @@ try {
             foreach (var lr in inst.GetComponentsInChildren<UnityEngine.RectTransform>(true)) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(lr);
         }
         UnityEngine.Canvas.ForceUpdateCanvases();
+        // decoration that positions itself at runtime: keycap frames, and the voice bars after the speaker name
+        foreach (var dInst in insts) { foreach (var dK in dInst.GetComponentsInChildren<HearthUiKeycapFollower>(true)) dK.Refresh();
+            foreach (var dW in dInst.GetComponentsInChildren<HearthUiWaveBars>(true)) { var dSo = new UnityEditor.SerializedObject(dW); var dT = dSo.FindProperty("followText").objectReferenceValue as TMPro.TMP_Text; if (dT == null || !dT.gameObject.activeInHierarchy || string.IsNullOrEmpty(dT.text)) { dW.gameObject.SetActive(false); continue; } dT.ForceMeshUpdate(); var dB = dT.textBounds; var dWorld = dT.rectTransform.TransformPoint(new UnityEngine.Vector3(dB.max.x, dB.center.y, 0f)); var dLocal = dW.rectTransform.parent.InverseTransformPoint(dWorld); dW.rectTransform.localPosition = new UnityEngine.Vector3(dLocal.x + 14f, dLocal.y, 0f); dW.color = dT.color; } }
+        UnityEngine.Canvas.ForceUpdateCanvases();
+        // 2026-11-15 measurement: every visible graphic's rectangle in 1920x1080 pixels (top-left origin), with font size and style for texts -> NAME_rects.tsv
+        var mSb = new System.Text.StringBuilder(); float mK = 1920f / Wd;
+        foreach (var mInst in insts) foreach (var mG in mInst.GetComponentsInChildren<UnityEngine.UI.Graphic>(false)) {
+            if (!mG.isActiveAndEnabled) continue; float mA = mG.color.a; foreach (var mCg in mG.GetComponentsInParent<UnityEngine.CanvasGroup>()) mA *= mCg.alpha; if (mA < 0.04f) continue;
+            var mRt = mG.rectTransform; var mC = new UnityEngine.Vector3[4]; var mT = mG as TMPro.TMP_Text; float mSize = 0f; string mStyle = "", mFont = "", mTxt = "";
+            if (mT != null) { mT.ForceMeshUpdate(true, true); if (string.IsNullOrEmpty(mT.text) || mT.textInfo.characterCount == 0) continue; var mB = mT.textBounds; if (mB.size.x <= 0f) continue;
+                mC[0] = mRt.TransformPoint(new UnityEngine.Vector3(mB.min.x, mB.min.y, 0)); mC[1] = mRt.TransformPoint(new UnityEngine.Vector3(mB.min.x, mB.max.y, 0)); mC[2] = mRt.TransformPoint(new UnityEngine.Vector3(mB.max.x, mB.max.y, 0)); mC[3] = mRt.TransformPoint(new UnityEngine.Vector3(mB.max.x, mB.min.y, 0));
+                var mRoot = mT.canvas.rootCanvas.transform; mSize = mT.fontSize * mRt.lossyScale.y / mRoot.lossyScale.y; mStyle = mT.fontStyle.ToString() + "/" + mT.fontWeight; mFont = mT.font != null ? mT.font.name : ""; mTxt = mT.text.Replace("\n", " ").Replace("\t", " "); if (mTxt.Length > 40) mTxt = mTxt.Substring(0, 40); }
+            else mRt.GetWorldCorners(mC);
+            float mx0 = 1e9f, my0 = 1e9f, mx1 = -1e9f, my1 = -1e9f; foreach (var mP in mC) { var mS = cam2.WorldToScreenPoint(mP); mx0 = UnityEngine.Mathf.Min(mx0, mS.x); mx1 = UnityEngine.Mathf.Max(mx1, mS.x); my0 = UnityEngine.Mathf.Min(my0, Ht - mS.y); my1 = UnityEngine.Mathf.Max(my1, Ht - mS.y); }
+            string mPath = mG.name; if (mG.transform.parent != null) mPath = mG.transform.parent.name + "/" + mPath;
+            mSb.AppendLine(string.Join("\t", new[] { mT != null ? "text" : "graphic", mPath, (mx0 * mK).ToString("F0"), (my0 * mK).ToString("F0"), ((mx1 - mx0) * mK).ToString("F0"), ((my1 - my0) * mK).ToString("F0"), mA.ToString("F2"), mSize.ToString("F1"), mStyle, mFont, mTxt })); }
+        System.IO.File.WriteAllText(outDir + "/" + outName + "_rects.tsv", mSb.ToString());
         cam2.backgroundColor = UnityEngine.Color.black; cam2.Render(); Grab(outName + "_uiB");
         cam2.backgroundColor = UnityEngine.Color.white; cam2.Render(); Grab(outName + "_uiW");
     }

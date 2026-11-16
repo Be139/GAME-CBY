@@ -1218,9 +1218,11 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
         {
             elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / seconds);
-            desiredCanvasAlpha = 1f - progress;
+            // The card and the header carry the same words. Fading one out before the other comes in
+            // keeps the screen from showing the line twice (a cross-fade did, for the whole transition).
+            desiredCanvasAlpha = 1f - Mathf.Clamp01(progress * 2f);
             ApplyDesiredCanvasAlpha();
-            SetPersistentSceneHeaderAlpha(progress);
+            SetPersistentSceneHeaderAlpha(Mathf.Clamp01(progress * 2f - 1f));
             yield return null;
         }
 
@@ -1652,6 +1654,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
                     : new Color(0.035f, 0.055f, 0.08f, 0.62f);
             }
             backdropImage.raycastTarget = false;
+            SetBackdropDecorVisible(backdropImage.color.a > 0.01f);
         }
 
         if (accentRuleImage != null)
@@ -1720,6 +1723,24 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
         activePresentationMode = mode;
         adaptiveLayoutDirty = true;
         ApplyAdaptiveLayout(mode, activeContext);
+    }
+
+    // Frame lines and other authored decoration parented to the backdrop; they have their own colour, so they are switched with it.
+    private void SetBackdropDecorVisible(bool visible)
+    {
+        if (backdropImage == null)
+        {
+            return;
+        }
+
+        Graphic[] decor = backdropImage.GetComponentsInChildren<Graphic>(true);
+        for (int i = 0; i < decor.Length; i++)
+        {
+            if (decor[i] != backdropImage && decor[i].enabled != visible)
+            {
+                decor[i].enabled = visible;
+            }
+        }
     }
 
     public void ApplyTypographyFonts()

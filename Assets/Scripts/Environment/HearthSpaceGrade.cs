@@ -18,6 +18,7 @@ public sealed class HearthSpaceGrade : MonoBehaviour
 
     private static readonly List<HearthSpaceGrade> Zones = new List<HearthSpaceGrade>();
     private static bool hooked;
+    private static readonly Dictionary<Camera, float> CameraScales = new Dictionary<Camera, float>();
     private Volume volume;
 
     public void Configure(Vector3 boxSize, float blend, float weight)
@@ -25,6 +26,14 @@ public sealed class HearthSpaceGrade : MonoBehaviour
         size = boxSize;
         blendDistance = Mathf.Max(0.01f, blend);
         maxWeight = Mathf.Clamp01(weight);
+    }
+
+    /// <summary>Multiplies every space grade for one camera (1 = normal, 0 = no room grade). Terminal cameras use a low value so screen pages keep the UI colours.</summary>
+    public static void SetCameraScale(Camera camera, float scale)
+    {
+        if (camera == null) return;
+        if (scale >= 0.999f) CameraScales.Remove(camera);
+        else CameraScales[camera] = Mathf.Clamp01(scale);
     }
 
     private void OnEnable()
@@ -54,10 +63,12 @@ public sealed class HearthSpaceGrade : MonoBehaviour
     private static void OnBeginCamera(ScriptableRenderContext context, Camera camera)
     {
         Vector3 position = camera.transform.position;
+        float cameraScale;
+        if (!CameraScales.TryGetValue(camera, out cameraScale)) cameraScale = 1f;
         for (int i = 0; i < Zones.Count; i++)
         {
             HearthSpaceGrade zone = Zones[i];
-            if (zone != null && zone.volume != null) zone.volume.weight = zone.WeightAt(position);
+            if (zone != null && zone.volume != null) zone.volume.weight = zone.WeightAt(position) * cameraScale;
         }
     }
 

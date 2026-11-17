@@ -1310,3 +1310,12 @@ casual_Female_K (9) -> REF_Wife_17F02_ExitOutside
 - 响度：7 句平均 −17.9 dB，其余 330 条语音中位数 −17.6 dB（Field Unit −17.8），相差 0.4 dB，未做调整。
 - 黑屏时间卡：原实现让中间的时间卡淡出和顶部常驻场景标题淡入同时进行，两行文字相同，所以黑屏上会同时看到两条。改为先淡出、再淡入。文字内容和出现时机不变。
 
+## 2026-11-16 机器人回放界面：左下数据流重新显示（已实现）
+
+来源：用户当日口述（"左下角圈出的这个地方，原来是有动效的"）与实机复查。
+
+- 三户回放的机器人视角 HUD 左下角"//monitor bus - streaming"数据流，自 2026-07-28 起被代码固定隐藏。现在只要当前 `HearthCompanionHudSceneData` 配了 `dataStreamLines` 就显示，文字向上循环滚动。内容仍取自各 `CompanionScene_*.asset`，没有新增或改写文本。
+- 涉及对象：`HearthCompanionHudRoot/PersistentInfoLayer/DataStreamView`、`HearthCompanionHudController` 的新开关 Show Data Stream（关掉即恢复为不显示）。
+- 监测卡片（`TriggerCardView`）的出现时机、内容和停留时间没有改，只是底板随文字变高、Heart 行旁加了装饰性的心率线。
+- 17F01/17F02 处置页"SYSTEM RECOMMENDED"的框现在跟着文字所在的那一行；推荐指向哪一项没有改。
+- 已在 Play 模式看过 17F01 与 17F02 回放；17F03、17F04 的回放本轮没有走到。

@@ -7,7 +7,8 @@ import sys
 import threading
 import time
 
-V = r"C:/CodexHome/plugins/cache/tripo-studio-plugins/tripo-studio-plugin/0.3.12"
+import glob
+V = sorted(glob.glob(r"C:/CodexHome/plugins/cache/tripo-studio-plugins/tripo-studio-plugin/*/mcp/bootstrap.mjs"))[-1].replace("\\", "/").rsplit("/mcp/", 1)[0]  # newest installed version
 OUT = r"E:/GAME-CBY_VisualBackup/generated/tripo"
 REFS = r"E:/GAME-CBY_VisualBackup/generated/refs"
 env = dict(os.environ)
@@ -81,6 +82,12 @@ for it in items:
         if t.get("status") == "succeeded":
             it["task"] = t
             continue
+    # a job already paid for in an interrupted run is picked up again instead of being submitted twice
+    rf = os.path.join(it["dir"], "review_id.txt")
+    if os.path.exists(rf):
+        it["rid"] = open(rf, encoding="utf-8").read().strip()
+        print("resuming", it["id"], flush=True)
+        continue
     s = call("tripo_generate_model", {"tier": "high_detail", "mode": "image", "image_path": it["image"], "face_limit": it["faces"], "texture": True, "pbr": False, "texture_quality": "standard"})
     rid = review_id(s or {})
     if not rid:
@@ -88,6 +95,7 @@ for it in items:
         continue
     c = call("tripo_ui_review", {"review_id": rid, "action": "confirm"})
     it["rid"] = rid
+    open(rf, "w", encoding="utf-8").write(rid)
     print("submitted", it["id"], (c or {}).get("review", {}).get("status"), flush=True)
 
 for it in items:

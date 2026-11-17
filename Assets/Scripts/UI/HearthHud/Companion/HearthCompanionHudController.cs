@@ -23,6 +23,8 @@ public class HearthCompanionHudController : MonoBehaviour
     [SerializeField] private HearthCompanionStatusPanelView statusPanelView;
     [SerializeField] private HearthCompanionDecisionPanelView decisionPanelView;
     [SerializeField] private HearthCompanionDataStreamView dataStreamView;
+    [Tooltip("Shows the lower-left data feed while the current scene data has data stream lines.")]
+    [SerializeField] private bool showDataStream = true;
     [SerializeField] private HearthCompanionTriggerCardView triggerCardView;
     [SerializeField] private HearthCompanionHoldPrompt holdPrompt;
     [SerializeField] private HearthCompanionProjectionPanelView projectionPanelView;
@@ -584,8 +586,18 @@ public class HearthCompanionHudController : MonoBehaviour
 
         if (dataStreamView != null)
         {
-            dataStreamView.Clear();
-            dataStreamView.gameObject.SetActive(false);
+            // 2026-11-16: the monitor-bus feed in the lower left shows again whenever the scene data carries lines (it had been forced off since July).
+            bool hasStreamLines = showDataStream && scene.DataStreamLines != null && scene.DataStreamLines.Length > 0;
+            if (hasStreamLines)
+            {
+                dataStreamView.gameObject.SetActive(true);
+                dataStreamView.Apply(scene);
+            }
+            else
+            {
+                dataStreamView.Clear();
+                dataStreamView.gameObject.SetActive(false);
+            }
         }
 
         if (triggerCardView != null)
@@ -773,7 +785,7 @@ public class HearthCompanionHudController : MonoBehaviour
             recText = FindTextByName("V2_REC");
         }
 
-        if (dataStreamView != null)
+        if (dataStreamView != null && !showDataStream)
         {
             dataStreamView.gameObject.SetActive(false);
         }

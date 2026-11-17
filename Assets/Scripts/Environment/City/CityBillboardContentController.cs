@@ -132,6 +132,13 @@ public class CityBillboardContentController : MonoBehaviour
         }
 
         resumeWhenVisible = false;
+        // Resuming a paused player after it was reconfigured left it stuck on its first frames with no texture bound
+        // (seen on the lobby screen after the opening sequence), so a screen that comes back into view starts its loop again.
+        if (videoPlayer != null)
+        {
+            videoPlayer.Stop();
+        }
+
         Play();
     }
 

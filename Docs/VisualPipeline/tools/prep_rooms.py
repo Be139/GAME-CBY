@@ -28,6 +28,8 @@ print("copied models", n)
 m = 0
 for p in glob.glob(G + "/tripo/*/*.fbx"):
     i = os.path.splitext(os.path.basename(p))[0]
+    if i.startswith("tower_"):
+        continue  # generated towers were removed from the project on 2026-11-06 and must not come back
     d = os.path.join(A, i)
     os.makedirs(d, exist_ok=True)
     t = os.path.join(d, i + ".fbx")

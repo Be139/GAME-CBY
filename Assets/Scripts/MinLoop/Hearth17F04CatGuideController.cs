@@ -42,8 +42,22 @@ public class Hearth17F04CatGuideController : MonoBehaviour
     [SerializeField] private string lieIdleClipId = "Lie_idle";
 
     [Header("Animation Playback")]
-    [Tooltip("Only affects Walk_F cadence. Route speed changes do not multiply the leg animation speed.")]
+    [Tooltip("Fixed Walk_F cadence, used only when Match Gait To Speed is off.")]
     [SerializeField, Min(0.01f)] private float walkPlaybackSpeed = 2f;
+
+    [Header("Gait Matching")]
+    [Tooltip("Each Walk step picks walk, trot or run from its average speed, and the leg cadence follows the ground speed every frame so the paws do not slide. Off = the fixed Walk_F loop.")]
+    [SerializeField] private bool matchGaitToSpeed = true;
+    [SerializeField] private string trotClipId = "Trot_F";
+    [Tooltip("Ground speed (m/s) the paws cover at playback 1, measured from the in-place clips (walk 0.22, trot 0.54, run 1.44).")]
+    [SerializeField, Min(0.01f)] private float walkStrideSpeed = 0.22f;
+    [SerializeField, Min(0.01f)] private float trotStrideSpeed = 0.54f;
+    [SerializeField, Min(0.01f)] private float runStrideSpeed = 1.44f;
+    [Tooltip("Walk steps slower than this (m/s) keep the walk; up to Run Above Speed they trot; faster steps run.")]
+    [SerializeField, Min(0f)] private float trotAboveSpeed = 0.35f;
+    [SerializeField, Min(0f)] private float runAboveSpeed = 1.1f;
+    [Tooltip("Limits for the matched playback speed, so a very slow or very fast stretch never looks frantic or frozen.")]
+    [SerializeField] private Vector2 gaitPlaybackRange = new Vector2(0.6f, 1.9f);
 
     [Header("Start Pose")]
     [SerializeField] private bool hasStartPose;
@@ -58,6 +72,7 @@ public class Hearth17F04CatGuideController : MonoBehaviour
     private bool isRunning;
     private bool hasReachedPhoto;
     private CatMotion? currentMotion;
+    private string currentGaitClipId;
 
     public bool IsRunning
     {
@@ -104,6 +119,12 @@ public class Hearth17F04CatGuideController : MonoBehaviour
         pathSmoothing = Mathf.Clamp01(pathSmoothing);
         walkRouteSpeedMultiplier = Mathf.Max(0.01f, walkRouteSpeedMultiplier);
         walkPlaybackSpeed = Mathf.Max(0.01f, walkPlaybackSpeed);
+        walkStrideSpeed = Mathf.Max(0.01f, walkStrideSpeed);
+        trotStrideSpeed = Mathf.Max(0.01f, trotStrideSpeed);
+        runStrideSpeed = Mathf.Max(0.01f, runStrideSpeed);
+        runAboveSpeed = Mathf.Max(trotAboveSpeed, runAboveSpeed);
+        gaitPlaybackRange.x = Mathf.Max(0.05f, gaitPlaybackRange.x);
+        gaitPlaybackRange.y = Mathf.Max(gaitPlaybackRange.x, gaitPlaybackRange.y);
         if (routeSteps == null)
         {
             routeSteps = Array.Empty<RouteStep>();
@@ -146,6 +167,7 @@ public class Hearth17F04CatGuideController : MonoBehaviour
         ResetActorPose();
         hasReachedPhoto = false;
         currentMotion = null;
+        currentGaitClipId = null;
         if (animationPlayer != null)
         {
             animationPlayer.StopPlayback();
@@ -162,6 +184,7 @@ public class Hearth17F04CatGuideController : MonoBehaviour
 
         isRunning = false;
         currentMotion = null;
+        currentGaitClipId = null;
         if (animationPlayer != null)
         {
             animationPlayer.StopPlayback();
@@ -219,13 +242,15 @@ public class Hearth17F04CatGuideController : MonoBehaviour
             }
 
             float effectiveDuration = GetEffectiveDuration(step);
-            PlayMotion(step.motion, effectiveDuration);
+            float stepDistance = Vector3.Distance(actorRoot.position, step.target.position);
+            float strideSpeed = PlayMotion(step.motion, effectiveDuration, stepDistance);
             yield return MoveTo(
                 step.target,
                 effectiveDuration,
                 step.motion == CatMotion.RunJump,
                 nodeVelocities[i],
-                nodeVelocities[i + 1]);
+                nodeVelocities[i + 1],
+                strideSpeed);
         }
 
         hasReachedPhoto = true;
@@ -247,7 +272,8 @@ public class Hearth17F04CatGuideController : MonoBehaviour
         float duration,
         bool useJumpArc,
         Vector3 startVelocity,
-        Vector3 endVelocity)
+        Vector3 endVelocity,
+        float strideSpeed)
     {
         Vector3 fromPosition = actorRoot.position;
         Quaternion fromRotation = actorRoot.rotation;
@@ -260,6 +286,9 @@ public class Hearth17F04CatGuideController : MonoBehaviour
             yield break;
         }
 
+        // Speed-matched cadence: start from the step's average speed and follow the
+        // actual ground speed of the smoothed path, lightly filtered against frame jitter.
+        float matchedSpeed = Vector3.Distance(fromPosition, toPosition) / duration;
         float elapsed = 0f;
         while (elapsed < duration)
         {
@@ -283,6 +312,15 @@ public class Hearth17F04CatGuideController : MonoBehaviour
             if (useJumpArc)
             {
                 position += Vector3.up * (Mathf.Sin(t * Mathf.PI) * jumpArcHeight);
+            }
+
+            if (strideSpeed > 0f && animationPlayer != null && Time.deltaTime > 0f)
+            {
+                Vector3 groundDelta = position - actorRoot.position;
+                groundDelta.y = 0f;
+                float groundSpeed = groundDelta.magnitude / Time.deltaTime;
+                matchedSpeed = Mathf.Lerp(matchedSpeed, groundSpeed, 1f - Mathf.Exp(-Time.deltaTime / 0.12f));
+                animationPlayer.SetCurrentPlaybackSpeed(GetGaitPlayback(matchedSpeed, strideSpeed));
             }
 
             float rotationT = t * t * (3f - 2f * t);
@@ -366,11 +404,13 @@ public class Hearth17F04CatGuideController : MonoBehaviour
         return h00 * start + h10 * startTangent + h01 * end + h11 * endTangent;
     }
 
-    private void PlayMotion(CatMotion motion, float duration)
+    // Starts the clip for one route step. Returns the stride speed used to match the cadence
+    // to the ground speed during the step, or 0 when the playback speed stays fixed.
+    private float PlayMotion(CatMotion motion, float duration, float distance)
     {
         if (animationPlayer == null)
         {
-            return;
+            return 0f;
         }
 
         if (motion == CatMotion.RunJump)
@@ -384,14 +424,63 @@ public class Hearth17F04CatGuideController : MonoBehaviour
                 WarnMissingClip(runClipId);
             }
             currentMotion = motion;
+            currentGaitClipId = null;
+            return 0f;
+        }
+
+        if (!matchGaitToSpeed)
+        {
+            if (currentMotion != CatMotion.Walk)
+            {
+                PlayLoopOrWarn(walkClipId, walkPlaybackSpeed);
+                currentMotion = CatMotion.Walk;
+            }
+
+            return 0f;
+        }
+
+        float averageSpeed = duration > 0f ? distance / duration : 0f;
+        string clipId;
+        float strideSpeed;
+        ResolveGait(averageSpeed, out clipId, out strideSpeed);
+        if (currentMotion != CatMotion.Walk || currentGaitClipId != clipId)
+        {
+            PlayLoopOrWarn(clipId, GetGaitPlayback(averageSpeed, strideSpeed));
+            currentMotion = CatMotion.Walk;
+            currentGaitClipId = clipId;
+        }
+
+        return strideSpeed;
+    }
+
+    private void ResolveGait(float speed, out string clipId, out float strideSpeed)
+    {
+        if (speed > runAboveSpeed && HasPlayableClip(runClipId))
+        {
+            clipId = runClipId;
+            strideSpeed = runStrideSpeed;
             return;
         }
 
-        if (currentMotion != CatMotion.Walk)
+        if (speed > trotAboveSpeed && HasPlayableClip(trotClipId))
         {
-            PlayLoopOrWarn(walkClipId, walkPlaybackSpeed);
-            currentMotion = CatMotion.Walk;
+            clipId = trotClipId;
+            strideSpeed = trotStrideSpeed;
+            return;
         }
+
+        clipId = walkClipId;
+        strideSpeed = walkStrideSpeed;
+    }
+
+    private float GetGaitPlayback(float groundSpeed, float strideSpeed)
+    {
+        return Mathf.Clamp(groundSpeed / Mathf.Max(0.01f, strideSpeed), gaitPlaybackRange.x, gaitPlaybackRange.y);
+    }
+
+    private bool HasPlayableClip(string clipId)
+    {
+        return animationPlayer != null && !string.IsNullOrEmpty(clipId) && animationPlayer.GetClipLength(clipId) > 0f;
     }
 
     private float PlayOnceOrWarn(string clipId)
@@ -450,6 +539,7 @@ public class Hearth17F04CatGuideController : MonoBehaviour
         sequenceRoutine = null;
         isRunning = false;
         currentMotion = null;
+        currentGaitClipId = null;
         onSequenceCompleted.Invoke();
     }
 

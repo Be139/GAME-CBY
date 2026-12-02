@@ -71,6 +71,8 @@ public class Hearth17F04FinaleController : MonoBehaviour
     [SerializeField] private float blackHoldSeconds = 0.1f;
     [SerializeField] private float fadeInSeconds = 0.5f;
     [SerializeField] private bool useUnscaledTime = true;
+    [Tooltip("End screen shown on black after the epilogue (play again / quit). Empty = the old return to the 17F corridor.")]
+    [SerializeField] private HearthEndCardController endCard;
 
     [Header("Sequences")]
     [SerializeField] private HearthDialogueSequence homeGreetingHighTrust;
@@ -611,6 +613,22 @@ public class Hearth17F04FinaleController : MonoBehaviour
         }
 
         yield return Wait(blackHoldSeconds);
+
+        if (endCard != null)
+        {
+            // The demo ends here: stay on black and hand over to the end card (play again / quit).
+            currentStage = FinaleStage.Complete;
+            if (householdProgress != null)
+            {
+                householdProgress.MarkHouseholdCompleted("17F04");
+            }
+
+            onFinaleCompleted.Invoke();
+            flowRoutine = null;
+            endCard.Show();
+            yield break;
+        }
+
         RestoreCorridorPose();
         yield return FadeTo(0f, fadeInSeconds);
 

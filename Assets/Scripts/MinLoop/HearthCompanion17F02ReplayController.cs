@@ -129,6 +129,8 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
     [SerializeField] private string bedroomWifeSitToStandAnimationId = "SitToStand";
     [SerializeField] private string bedroomWifeWalkLoopAnimationId = "WalkLoop";
     [SerializeField] private string bedroomWifeOpenDoorAnimationId = "OpenDoorOutwards";
+    [Tooltip("Standing idle played when she stops (door pause, after leaving). Empty or missing = hold the last walk frame (old behaviour).")]
+    [SerializeField] private string bedroomWifeStandIdleAnimationId = "StandIdle";
     [SerializeField] private float doorOpenDelayAfterAnimationStartSeconds = 0.5f;
     [SerializeField] private HearthActorAnimatorDriver diningWifeAnimation;
     [SerializeField] private string diningWifeAnimationId = "Sitting";
@@ -713,7 +715,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
             yield return MoveActorToAnchor(moveRoot, wifeDoorPauseAnchor);
         }
 
-        StopActorAndHold(bedroomWifeAnimation);
+        StopWifeWalking();
         StopStorySfx(wifeWalkCueId);
 
         if (wifeDoorPauseSeconds > 0f)
@@ -743,7 +745,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
 
         yield return MoveActorToAnchor(moveRoot, wifeExitOutsideAnchor);
         StopStorySfx(wifeWalkCueId);
-        FinalizeActorAtAnchor(moveRoot, wifeExitOutsideAnchor, bedroomWifeAnimation);
+        FinalizeWifeAtExit(moveRoot);
     }
 
     private IEnumerator MoveLegacyWifeExitRoute(Transform moveRoot)
@@ -756,7 +758,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         int splitIndex = ResolveDoorOpenPathSplitIndex();
         yield return MoveActorAlongPath(moveRoot, wifeExitPathPoints, 0, splitIndex);
         yield return MoveActorToAnchor(moveRoot, wifeDoorPauseAnchor);
-        StopActorAndHold(bedroomWifeAnimation);
+        StopWifeWalking();
         StopStorySfx(wifeWalkCueId);
 
         if (wifeDoorPauseSeconds > 0f)
@@ -776,7 +778,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         yield return MoveActorAlongPath(moveRoot, wifeExitPathPoints, splitIndex, GetPathLength(wifeExitPathPoints));
         yield return MoveActorToAnchor(moveRoot, wifeExitOutsideAnchor);
         StopStorySfx(wifeWalkCueId);
-        FinalizeActorAtAnchor(moveRoot, wifeExitOutsideAnchor, bedroomWifeAnimation);
+        FinalizeWifeAtExit(moveRoot);
     }
 
     public void SetSfxCuePlayer(HearthSfxCuePlayer player)
@@ -1168,6 +1170,31 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
             player.StopAndHold();
             player.SetRootMotion(false);
         }
+    }
+
+    // Ends the walk cycle without freezing on a mid-stride frame: blends into the standing idle
+    // when the driver has that state, otherwise holds the current pose (old behaviour).
+    private void StopWifeWalking()
+    {
+        if (!PlayActorLoop(bedroomWifeAnimation, bedroomWifeStandIdleAnimationId))
+        {
+            StopActorAndHold(bedroomWifeAnimation);
+        }
+    }
+
+    private void FinalizeWifeAtExit(Transform moveRoot)
+    {
+        if (PlayActorLoop(bedroomWifeAnimation, bedroomWifeStandIdleAnimationId))
+        {
+            if (moveRoot != null && wifeExitOutsideAnchor != null)
+            {
+                moveRoot.SetPositionAndRotation(wifeExitOutsideAnchor.position, wifeExitOutsideAnchor.rotation);
+            }
+
+            return;
+        }
+
+        FinalizeActorAtAnchor(moveRoot, wifeExitOutsideAnchor, bedroomWifeAnimation);
     }
 
     private static void FinalizeActorAtAnchor(

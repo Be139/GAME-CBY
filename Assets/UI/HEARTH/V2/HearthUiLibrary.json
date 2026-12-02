@@ -263,6 +263,18 @@
       "excludes": "播放期间盖住全部其他界面；结束后自行隐藏，大堂黑幕照常淡入",
       "layer": "IntroCinematic=8400（低于 Dialogue 8500；播放期间把大堂启动黑幕清为 0，结束时放回）",
       "status": "2026-11-15 新增；同日进 Play 探测通过（7 句旁白依次播放后进入大堂开场）"
+    },
+    {
+      "id": "end-card",
+      "title": "结束画面（再玩一次 / 退出）",
+      "asset": "Assets/Scenes/SampleScene.unity",
+      "sceneObject": "Gameplay/Finale_17F04/UI/EndCard_17F04",
+      "owner": "HearthEndCardController（由 Hearth17F04FinaleController 在结尾字幕和黑场停留后调用 Show）",
+      "appears": "17F04 结尾字幕播完、黑场停留之后；淡入 1.5 秒，再过 1.5 秒才接受按键。Space/Enter 重新载入场景从开场运镜开始，Esc 退出（编辑器里停止 Play）",
+      "coexist": "只有自身的黑底、HEARTH 标题、致谢句和按键提示",
+      "excludes": "作为外部模态登记到 HearthUiStateCoordinator，并关掉人类 HUD 的按键，Tab/Esc 菜单不会在下面打开；普通 HUD、交互和字幕都不显示",
+      "layer": "EndCard=9200（高于 Epilogue 9100 和 FinaleBlackout 9000）",
+      "status": "2026-12-02 新增；同日 Play 全流程验证：结尾后显示，Play Again 重新从开场运镜开始，Console 无错误"
     }
   ]
 }

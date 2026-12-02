@@ -694,6 +694,20 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
                     lineChannel));
             PlayVoice(line.voiceClip);
 
+            // A line longer than the box's visible line limit is shown as pages
+            // (Space turns the page, the voice keeps playing) instead of losing its last line.
+            List<string> pages = null;
+            if (!audioOnly &&
+                activeExternalSurface == null &&
+                bodyText != null &&
+                linePresentation != HearthSubtitlePresentationMode.TimeCard)
+            {
+                pages = BuildBodyPages(line.text);
+                bodyText.text = pages[0];
+            }
+
+            int pageCount = pages != null ? pages.Count : 1;
+
             float holdSeconds = ResolveLineDuration(line);
             if (linePresentation == HearthSubtitlePresentationMode.TimeCard)
             {
@@ -722,18 +736,43 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
             }
             else if (effectiveAdvancePolicy == AdvancePolicy.ManualSpace)
             {
-                yield return WaitForManualAdvance(playbackToken);
-                if (playbackToken != playbackGeneration)
+                for (int page = 0; page < pageCount; page++)
                 {
-                    yield break;
+                    if (page > 0)
+                    {
+                        bodyText.text = pages[page];
+                    }
+
+                    yield return WaitForManualAdvance(playbackToken, page == pageCount - 1);
+                    if (playbackToken != playbackGeneration)
+                    {
+                        yield break;
+                    }
                 }
             }
             else if (holdSeconds > 0f)
             {
-                yield return Wait(holdSeconds);
-                if (playbackToken != playbackGeneration)
+                int totalCharacters = 0;
+                for (int page = 0; page < pageCount; page++)
                 {
-                    yield break;
+                    totalCharacters += pages != null ? pages[page].Length : 1;
+                }
+
+                for (int page = 0; page < pageCount; page++)
+                {
+                    if (page > 0)
+                    {
+                        bodyText.text = pages[page];
+                    }
+
+                    float share = pageCount > 1
+                        ? holdSeconds * pages[page].Length / Mathf.Max(1, totalCharacters)
+                        : holdSeconds;
+                    yield return Wait(share);
+                    if (playbackToken != playbackGeneration)
+                    {
+                        yield break;
+                    }
                 }
             }
 
@@ -849,7 +888,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
         }
     }
 
-    private IEnumerator WaitForManualAdvance(int playbackToken)
+    private IEnumerator WaitForManualAdvance(int playbackToken, bool stopVoiceOnAdvance = true)
     {
         while (playbackToken == playbackGeneration &&
                !manualAdvanceRequested &&
@@ -872,10 +911,109 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
 
         manualAdvanceRequested = false;
 
-        if (audioSource != null && audioSource.isPlaying)
+        if (stopVoiceOnAdvance && audioSource != null && audioSource.isPlaying)
         {
             audioSource.Stop();
         }
+    }
+
+    /// <summary>
+    /// Splits a line into pages that each fit the body's visible line limit,
+    /// breaking after sentences first and between words only when one sentence
+    /// is too long. A line that already fits comes back as a single page.
+    /// </summary>
+    private List<string> BuildBodyPages(string text)
+    {
+        var pages = new List<string>();
+        int maxLines = bodyText != null ? bodyText.maxVisibleLines : 0;
+        if (bodyText == null ||
+            string.IsNullOrWhiteSpace(text) ||
+            maxLines <= 0 ||
+            maxLines >= 99 ||
+            CountBodyLines(text) <= maxLines)
+        {
+            pages.Add(text);
+            return pages;
+        }
+
+        string current = string.Empty;
+        foreach (string sentence in SplitSentences(text))
+        {
+            string candidate = current.Length == 0 ? sentence : current + " " + sentence;
+            if (CountBodyLines(candidate) <= maxLines)
+            {
+                current = candidate;
+                continue;
+            }
+
+            if (current.Length > 0)
+            {
+                pages.Add(current);
+                current = string.Empty;
+            }
+
+            if (CountBodyLines(sentence) <= maxLines)
+            {
+                current = sentence;
+                continue;
+            }
+
+            foreach (string word in sentence.Split(' '))
+            {
+                string withWord = current.Length == 0 ? word : current + " " + word;
+                if (current.Length > 0 && CountBodyLines(withWord) > maxLines)
+                {
+                    pages.Add(current);
+                    current = word;
+                }
+                else
+                {
+                    current = withWord;
+                }
+            }
+        }
+
+        if (current.Length > 0)
+        {
+            pages.Add(current);
+        }
+
+        if (pages.Count == 0)
+        {
+            pages.Add(text);
+        }
+
+        return pages;
+    }
+
+    private int CountBodyLines(string value)
+    {
+        return bodyText.GetTextInfo(value).lineCount;
+    }
+
+    private static List<string> SplitSentences(string text)
+    {
+        var sentences = new List<string>();
+        string current = string.Empty;
+        string[] words = text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        for (int i = 0; i < words.Length; i++)
+        {
+            current = current.Length == 0 ? words[i] : current + " " + words[i];
+            string trimmed = words[i].TrimEnd('"', '\'', ')', ']', '”', '’');
+            char last = trimmed.Length > 0 ? trimmed[trimmed.Length - 1] : ' ';
+            if (last == '.' || last == '!' || last == '?' || last == '…')
+            {
+                sentences.Add(current);
+                current = string.Empty;
+            }
+        }
+
+        if (current.Length > 0)
+        {
+            sentences.Add(current);
+        }
+
+        return sentences;
     }
 
     private DialogueChannel ResolveChannel(

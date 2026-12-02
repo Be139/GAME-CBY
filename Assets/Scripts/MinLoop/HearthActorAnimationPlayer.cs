@@ -170,6 +170,21 @@ public class HearthActorAnimationPlayer : MonoBehaviour
         return PlayInternal(slot, false, playbackSpeed);
     }
 
+    /// <summary>
+    /// Changes the speed of the clip that is playing now, without a restart or fade.
+    /// Used by speed-matched locomotion so the leg cadence follows the ground speed.
+    /// </summary>
+    public void SetCurrentPlaybackSpeed(float playbackSpeed)
+    {
+        if (!currentPlayable.IsValid())
+        {
+            return;
+        }
+
+        currentPlaybackSpeed = Mathf.Max(0.01f, playbackSpeed);
+        currentPlayable.SetSpeed(currentPlaybackSpeed);
+    }
+
     public void StopAndHold()
     {
         if (!currentPlayable.IsValid())

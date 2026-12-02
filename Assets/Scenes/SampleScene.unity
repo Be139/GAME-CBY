@@ -14,7 +14,7 @@ OcclusionCullingSettings:
 RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 9
-  m_Fog: 1
+  m_Fog: 0
   m_FogColor: {r: 0.36078432, g: 0.3764706, b: 0.627451, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.003
@@ -4576,6 +4576,7 @@ Transform:
   - {fileID: 1413406479}
   - {fileID: 380438207}
   - {fileID: 499560526}
+  - {fileID: 1842815158}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &25999621
@@ -7071,7 +7072,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &34010774
 MonoBehaviour:
@@ -17021,7 +17022,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &108833370
 MonoBehaviour:
@@ -30417,7 +30418,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &210602908
 MonoBehaviour:
@@ -36060,7 +36061,7 @@ MeshRenderer:
   m_ProbeAnchor: {fileID: 0}
   m_LightProbeVolumeOverride: {fileID: 0}
   m_ScaleInLightmap: 0.9110939
-  m_ReceiveGI: 1
+  m_ReceiveGI: 2
   m_PreserveUVs: 1
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
@@ -36995,7 +36996,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -37367,7 +37368,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 0
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -38590,7 +38591,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -42139,7 +42140,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.1
+  m_ShadowRadius: 0.3
   m_ShadowAngle: 0
 --- !u!114 &299157565
 MonoBehaviour:
@@ -43406,7 +43407,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -44010,7 +44011,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -52297,7 +52298,7 @@ Light:
   m_InnerSpotAngle: 49.600002
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -58413,7 +58414,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &395762633
 MonoBehaviour:
@@ -59200,7 +59201,7 @@ Light:
   m_InnerSpotAngle: 68.8
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -64361,7 +64362,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &428961688
 MonoBehaviour:
@@ -66940,7 +66941,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &445418934
 MonoBehaviour:
@@ -69278,7 +69279,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -72894,7 +72895,7 @@ Light:
   m_InnerSpotAngle: 49.600002
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -74867,7 +74868,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &503104251
 MonoBehaviour:
@@ -77551,7 +77552,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &523164605
 MonoBehaviour:
@@ -83660,7 +83661,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &560332834
 MonoBehaviour:
@@ -93568,7 +93569,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.1
+  m_ShadowRadius: 0.3
   m_ShadowAngle: 0
 --- !u!114 &626860402
 MonoBehaviour:
@@ -97669,7 +97670,7 @@ Light:
   m_InnerSpotAngle: 64
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -102867,7 +102868,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &690901373
 MonoBehaviour:
@@ -106315,7 +106316,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &715581331
 MonoBehaviour:
@@ -113443,7 +113444,7 @@ MeshRenderer:
   m_ProbeAnchor: {fileID: 0}
   m_LightProbeVolumeOverride: {fileID: 0}
   m_ScaleInLightmap: 0.954152
-  m_ReceiveGI: 1
+  m_ReceiveGI: 2
   m_PreserveUVs: 0
   m_IgnoreNormalsForChartDetection: 0
   m_ImportantGI: 0
@@ -120805,57 +120806,72 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2312.467
+      value: -2312.481
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 111.699
+      value: 111.72
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 596.44
+      value: 596.593
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.19506517
+      value: 0.19835393
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.043038815
+      value: 0.0236324
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.97902334
+      value: 0.97032076
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.040133674
+      value: -0.13629015
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 5.473
+      value: 15.894
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 157.652
+      value: 156.825
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 3.952
+      value: -0.489
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
         type: 3}
       propertyPath: m_Name
       value: Actor_Noah_17F01
+      objectReference: {fileID: 0}
+    - target: {fileID: 5961912995791891230, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.018
+      objectReference: {fileID: 0}
+    - target: {fileID: 5961912995791891230, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.112
+      objectReference: {fileID: 0}
+    - target: {fileID: 5961912995791891230, guid: 88af05465bff1c54a9f4dfef2cb33c8e,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.049
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -122912,7 +122928,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.1
+  m_ShadowRadius: 0.3
   m_ShadowAngle: 0
 --- !u!114 &812477682
 MonoBehaviour:
@@ -131869,7 +131885,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -133168,7 +133184,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 0
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -134974,7 +134990,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.1
+  m_ShadowRadius: 0.3
   m_ShadowAngle: 0
 --- !u!114 &891681593
 MonoBehaviour:
@@ -139294,7 +139310,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &917010031
 MonoBehaviour:
@@ -140270,7 +140286,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &924623005
 MonoBehaviour:
@@ -142901,7 +142917,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &945412249
 MonoBehaviour:
@@ -155043,7 +155059,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1043419348
 MonoBehaviour:
@@ -158832,7 +158848,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -161546,7 +161562,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -162169,7 +162185,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1096649574
 MonoBehaviour:
@@ -174070,7 +174086,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1182987711
 MonoBehaviour:
@@ -175946,7 +175962,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.1
+  m_ShadowRadius: 0.3
   m_ShadowAngle: 0
 --- !u!114 &1198015668
 MonoBehaviour:
@@ -178934,7 +178950,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1216539765
 MonoBehaviour:
@@ -192704,7 +192720,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1313927929
 MonoBehaviour:
@@ -196829,7 +196845,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1347198524
 MonoBehaviour:
@@ -197002,7 +197018,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1348002726
 MonoBehaviour:
@@ -200998,7 +201014,7 @@ Light:
   m_InnerSpotAngle: 65.6
   m_CookieSize: 10
   m_Shadows:
-    m_Type: 1
+    m_Type: 2
     m_Resolution: -1
     m_CustomResolution: -1
     m_Strength: 1
@@ -206371,7 +206387,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1418294668
 MonoBehaviour:
@@ -206505,7 +206521,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -215478,7 +215494,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.1
+  m_ShadowRadius: 0.3
   m_ShadowAngle: 0
 --- !u!114 &1481790699
 MonoBehaviour:
@@ -222144,7 +222160,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1530607484
 MonoBehaviour:
@@ -223147,7 +223163,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1539413412
 MonoBehaviour:
@@ -228486,6 +228502,71 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1574816372}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1575707606
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1575707607}
+  - component: {fileID: 1575707609}
+  - component: {fileID: 1575707608}
+  m_Layer: 0
+  m_Name: Look_MachineVision
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1575707607
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1575707606}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1842815158}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1575707608
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1575707606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c2ad605c40ec543897a49109f85736, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cameras:
+  - {fileID: 1508600215}
+  weight: 0.7
+--- !u!114 &1575707609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1575707606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IsGlobal: 1
+  priority: 30
+  blendDistance: 0
+  weight: 0
+  sharedProfile: {fileID: 11400000, guid: d230e1d98b611a543bec8686bdf8ea94, type: 2}
 --- !u!1 &1575785402
 GameObject:
   m_ObjectHideFlags: 0
@@ -242540,7 +242621,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1690185434
 MonoBehaviour:
@@ -250927,7 +251008,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 0
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -257122,7 +257203,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1796680295
 MonoBehaviour:
@@ -261231,7 +261312,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 1
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -263796,6 +263877,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 349986240}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1842815157
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1842815158}
+  - component: {fileID: 1842815159}
+  m_Layer: 0
+  m_Name: Atmosphere_1201
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1842815158
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842815157}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1575707607}
+  - {fileID: 1923775290}
+  m_Father: {fileID: 25875083}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1842815159
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842815157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3030c3e3b399f3243b31a91a159d1815, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  skyLayer: 1
+  fogLayer: 1
+  spaceLayer: 1
+  cameraLookLayer: 1
+  effectsLayer: 1
 --- !u!1 &1843283477
 GameObject:
   m_ObjectHideFlags: 0
@@ -266546,7 +266678,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1864418727
 MonoBehaviour:
@@ -274363,6 +274495,75 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1560126076}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1923775289
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1923775290}
+  - component: {fileID: 1923775292}
+  - component: {fileID: 1923775291}
+  m_Layer: 0
+  m_Name: Look_TerminalScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1923775290
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923775289}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1842815158}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1923775291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923775289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c2ad605c40ec543897a49109f85736, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cameras:
+  - {fileID: 428331669}
+  - {fileID: 1960894529}
+  - {fileID: 593259341}
+  - {fileID: 671653544}
+  - {fileID: 735764654}
+  weight: 1
+--- !u!114 &1923775292
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923775289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IsGlobal: 1
+  priority: 40
+  blendDistance: 0
+  weight: 0
+  sharedProfile: {fileID: 11400000, guid: 5ff2943838814b6418bb035b3dd029ca, type: 2}
 --- !u!1001 &1923996528
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -274616,7 +274817,7 @@ MonoBehaviour:
   ambientEquatorColor: {r: 0.16, g: 0.12, b: 0.18, a: 1}
   ambientGroundColor: {r: 0.055, g: 0.04, b: 0.06, a: 1}
   ambientIntensity: 1.5
-  fogEnabled: 1
+  fogEnabled: 0
   fogMode: 3
   fogColor: {r: 0.36078432, g: 0.3764706, b: 0.627451, a: 1}
   fogDensity: 0.003
@@ -277842,7 +278043,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1952316143
 MonoBehaviour:
@@ -279188,7 +279389,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1961389978
 MonoBehaviour:
@@ -282051,7 +282252,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1980815700
 MonoBehaviour:
@@ -284935,7 +285136,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &1995050639
 MonoBehaviour:
@@ -289544,7 +289745,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!1001 &2030508308
 PrefabInstance:
@@ -290281,7 +290482,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &2036556969
 MonoBehaviour:
@@ -291606,7 +291807,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Version: 3
   m_UsePipelineSettings: 1
-  m_AdditionalLightsShadowResolutionTier: 2
+  m_AdditionalLightsShadowResolutionTier: 0
   m_LightLayerMask: 1
   m_RenderingLayers: 1
   m_CustomShadowLayers: 0
@@ -292812,7 +293013,7 @@ Light:
   m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
-  m_ShadowRadius: 0.05
+  m_ShadowRadius: 0.25
   m_ShadowAngle: 0
 --- !u!114 &2052234017
 MonoBehaviour:

@@ -19,7 +19,14 @@ public sealed class HearthSpaceGrade : MonoBehaviour
     private static readonly List<HearthSpaceGrade> Zones = new List<HearthSpaceGrade>();
     private static bool hooked;
     private static readonly Dictionary<Camera, float> CameraScales = new Dictionary<Camera, float>();
+    private static float globalScale = 1f;
     private Volume volume;
+
+    /// <summary>Multiplies every space volume for every camera (1 = normal, 0 = all spaces off). HearthAtmosphereDirector's Space switch uses it.</summary>
+    public static void SetGlobalScale(float scale)
+    {
+        globalScale = Mathf.Clamp01(scale);
+    }
 
     public void Configure(Vector3 boxSize, float blend, float weight)
     {
@@ -65,6 +72,7 @@ public sealed class HearthSpaceGrade : MonoBehaviour
         Vector3 position = camera.transform.position;
         float cameraScale;
         if (!CameraScales.TryGetValue(camera, out cameraScale)) cameraScale = 1f;
+        cameraScale *= globalScale;
         for (int i = 0; i < Zones.Count; i++)
         {
             HearthSpaceGrade zone = Zones[i];

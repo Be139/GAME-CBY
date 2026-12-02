@@ -18,22 +18,22 @@ MonoBehaviour:
     m_Value: 1
   threshold:
     m_OverrideState: 1
-    m_Value: 0.98
+    m_Value: 0.9
   intensity:
     m_OverrideState: 1
-    m_Value: 0.55
+    m_Value: 0.6
   scatter:
     m_OverrideState: 1
-    m_Value: 0.68
+    m_Value: 0.72
   clamp:
     m_OverrideState: 0
     m_Value: 65472
   tint:
-    m_OverrideState: 0
-    m_Value: {r: 1, g: 1, b: 1, a: 1}
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 0.92, b: 0.84, a: 1}
   highQualityFiltering:
-    m_OverrideState: 0
-    m_Value: 0
+    m_OverrideState: 1
+    m_Value: 1
   downscale:
     m_OverrideState: 0
     m_Value: 0
@@ -61,20 +61,90 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   active: 1
   color:
-    m_OverrideState: 0
-    m_Value: {r: 0, g: 0, b: 0, a: 1}
+    m_OverrideState: 1
+    m_Value: {r: 0.04, g: 0.03, b: 0.08, a: 1}
   center:
     m_OverrideState: 0
     m_Value: {x: 0.5, y: 0.5}
   intensity:
     m_OverrideState: 1
-    m_Value: 0.36
+    m_Value: 0.34
   smoothness:
     m_OverrideState: 1
     m_Value: 0.45
   rounded:
     m_OverrideState: 0
     m_Value: 0
+--- !u!114 &-6388375895600091274
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0107b9939296d4e4d88b3fb5a1c24c1c, type: 3}
+  m_Name: HearthAtmosphereFog
+  m_EditorClassIdentifier: 
+  active: 1
+  airColor:
+    m_OverrideState: 0
+    m_Value: {r: 0.18, g: 0.2, b: 0.34, a: 1}
+  airOpacity:
+    m_OverrideState: 1
+    m_Value: 0
+  airStart:
+    m_OverrideState: 0
+    m_Value: 1.5
+  airEnd:
+    m_OverrideState: 0
+    m_Value: 25
+  nearColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.1, g: 0.11, b: 0.24, a: 1}
+  farColor:
+    m_OverrideState: 1
+    m_Value: {r: 0.26, g: 0.22, b: 0.42, a: 1}
+  farOpacity:
+    m_OverrideState: 1
+    m_Value: 0.8
+  farStart:
+    m_OverrideState: 1
+    m_Value: 35
+  farEnd:
+    m_OverrideState: 1
+    m_Value: 650
+  curve:
+    m_OverrideState: 1
+    m_Value: 0.75
+  heightBase:
+    m_OverrideState: 1
+    m_Value: 0
+  heightFalloff:
+    m_OverrideState: 1
+    m_Value: 0.02
+  heightFloor:
+    m_OverrideState: 1
+    m_Value: 0.18
+  skyBlend:
+    m_OverrideState: 1
+    m_Value: 0.65
+  skyHaze:
+    m_OverrideState: 1
+    m_Value: 0.5
+  hazeHeight:
+    m_OverrideState: 1
+    m_Value: 0.12
+  glowColor:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 0.5, b: 0.28, a: 1}
+  glowStrength:
+    m_OverrideState: 1
+    m_Value: 0.35
+  glowPower:
+    m_OverrideState: 1
+    m_Value: 5
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93,8 +163,11 @@ MonoBehaviour:
   - {fileID: -7011558710299706105}
   - {fileID: 7232655441350469086}
   - {fileID: 2377322493719957248}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 5675809646790596105}
+  - {fileID: 2201897691485030140}
+  - {fileID: 3489757188455276655}
+  - {fileID: -6388375895600091274}
+  - {fileID: 6931169594073816159}
 --- !u!114 &849379129802519247
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -135,6 +208,31 @@ MonoBehaviour:
   maxNits:
     m_OverrideState: 0
     m_Value: 1000
+--- !u!114 &2201897691485030140
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29fa0085f50d5e54f8144f766051a691, type: 3}
+  m_Name: FilmGrain
+  m_EditorClassIdentifier: 
+  active: 1
+  type:
+    m_OverrideState: 1
+    m_Value: 1
+  intensity:
+    m_OverrideState: 1
+    m_Value: 0.2
+  response:
+    m_OverrideState: 1
+    m_Value: 0.8
+  texture:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!114 &2377322493719957248
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -157,6 +255,56 @@ MonoBehaviour:
   balance:
     m_OverrideState: 1
     m_Value: -20
+--- !u!114 &3489757188455276655
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81180773991d8724ab7f2d216912b564, type: 3}
+  m_Name: ChromaticAberration
+  m_EditorClassIdentifier: 
+  active: 1
+  intensity:
+    m_OverrideState: 1
+    m_Value: 0.06
+--- !u!114 &5675809646790596105
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 558a8e2b6826cf840aae193990ba9f2e, type: 3}
+  m_Name: ShadowsMidtonesHighlights
+  m_EditorClassIdentifier: 
+  active: 1
+  shadows:
+    m_OverrideState: 1
+    m_Value: {x: 0.96, y: 1, z: 1.12, w: 0}
+  midtones:
+    m_OverrideState: 1
+    m_Value: {x: 1, y: 1, z: 1, w: 0}
+  highlights:
+    m_OverrideState: 1
+    m_Value: {x: 1.05, y: 1, z: 0.92, w: 0}
+  shadowsStart:
+    m_OverrideState: 0
+    m_Value: 0
+  shadowsEnd:
+    m_OverrideState: 0
+    m_Value: 0.3
+  highlightsStart:
+    m_OverrideState: 0
+    m_Value: 0.55
+  highlightsEnd:
+    m_OverrideState: 0
+    m_Value: 1
 --- !u!114 &5785503540987526656
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -179,6 +327,67 @@ MonoBehaviour:
   balance:
     m_OverrideState: 0
     m_Value: 0
+--- !u!114 &6931169594073816159
+MonoBehaviour:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 480fcad577c11584a940373cfda5a749, type: 3}
+  m_Name: HearthAtmosphereSky
+  m_EditorClassIdentifier: 
+  active: 1
+  zenith:
+    m_OverrideState: 1
+    m_Value: {r: 0.039, g: 0.063, b: 0.188, a: 1}
+  mid:
+    m_OverrideState: 1
+    m_Value: {r: 0.157, g: 0.188, b: 0.431, a: 1}
+  horizon:
+    m_OverrideState: 1
+    m_Value: {r: 0.557, g: 0.431, b: 0.651, a: 1}
+  ground:
+    m_OverrideState: 1
+    m_Value: {r: 0.078, g: 0.078, b: 0.137, a: 1}
+  midHeight:
+    m_OverrideState: 1
+    m_Value: 0.28
+  horizonHeight:
+    m_OverrideState: 1
+    m_Value: 0.09
+  glow:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 0.557, b: 0.322, a: 1}
+  glowAmount:
+    m_OverrideState: 1
+    m_Value: 0.9
+  glowWidth:
+    m_OverrideState: 1
+    m_Value: 2.2
+  glowHeight:
+    m_OverrideState: 1
+    m_Value: 0.16
+  exposure:
+    m_OverrideState: 1
+    m_Value: 1
+  stars:
+    m_OverrideState: 1
+    m_Value: 0.35
+  clouds:
+    m_OverrideState: 1
+    m_Value: 0.55
+  cloudHeight:
+    m_OverrideState: 1
+    m_Value: 0.1
+  cloudLit:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 0.6, b: 0.42, a: 1}
+  cloudShade:
+    m_OverrideState: 1
+    m_Value: {r: 0.14, g: 0.12, b: 0.26, a: 1}
 --- !u!114 &7232655441350469086
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -197,7 +406,7 @@ MonoBehaviour:
     m_Value: 0.62
   contrast:
     m_OverrideState: 1
-    m_Value: 20
+    m_Value: 24
   colorFilter:
     m_OverrideState: 0
     m_Value: {r: 1, g: 1, b: 1, a: 1}
@@ -206,7 +415,7 @@ MonoBehaviour:
     m_Value: 0
   saturation:
     m_OverrideState: 1
-    m_Value: 10
+    m_Value: 14
 --- !u!114 &9017488418724422247
 MonoBehaviour:
   m_ObjectHideFlags: 3

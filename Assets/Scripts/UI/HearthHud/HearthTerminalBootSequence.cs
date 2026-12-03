@@ -253,7 +253,7 @@ public class HearthTerminalBootSequence : MonoBehaviour
 
     private float GetDeltaTime()
     {
-        return useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        return useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
     }
 
     private void SetContentScale(float multiplier)

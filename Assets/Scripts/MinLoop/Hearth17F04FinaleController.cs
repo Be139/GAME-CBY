@@ -30,7 +30,12 @@ public class Hearth17F04FinaleController : MonoBehaviour
 
     [Header("Progress")]
     [SerializeField] private HearthHouseholdProgressState householdProgress;
-    [SerializeField] private bool requirePreviousHouseholds;
+    [Tooltip("Builds open 17F04 only after 17F01-17F03 are complete; a blocked attempt shows the locked prompt on the home terminal.")]
+    [SerializeField] private bool requirePreviousHouseholds = true;
+    [Tooltip("Editor only: lets 17F04 be entered directly for testing (trust 0 then uses the preview branch). Builds always apply the order.")]
+    [SerializeField] private bool allowDirectEntryInEditor = true;
+    [SerializeField] private string previousHouseholdsLockedPrompt = "FINISH 17F01-17F03 FIRST";
+    [SerializeField, Min(0.5f)] private float lockedPromptSeconds = 2.5f;
     [SerializeField] private TrustStateController trustState;
     [SerializeField] private TrustPreviewOverride trustPreviewOverride;
 
@@ -112,6 +117,7 @@ public class Hearth17F04FinaleController : MonoBehaviour
     [SerializeField] private FinaleStage currentStage = FinaleStage.Inactive;
 
     private Coroutine flowRoutine;
+    private Coroutine lockedPromptRoutine;
     private Coroutine homeGreetingRoutine;
     private Coroutine photoDialogueRoutine;
     private bool photoUnlocked;
@@ -212,14 +218,15 @@ public class Hearth17F04FinaleController : MonoBehaviour
         }
 
         ResolveReferences();
-        if (requirePreviousHouseholds && (householdProgress == null || !householdProgress.AreFirstThreeCompleted))
+        if (IsBlockedByPreviousHouseholds())
         {
-            Debug.LogWarning("[Hearth17F04FinaleController] The first three households are not complete, so 17F04 entry is blocked.", this);
+            Debug.Log("[Hearth17F04FinaleController] 17F01-17F03 are not all complete yet, so 17F04 entry is blocked.", this);
             if (homeTerminal != null)
             {
                 homeTerminal.SetPrimaryActionInputEnabled(true);
-                homeTerminal.ClearRuntimePrompt();
                 homeTerminal.CancelCustomActionHandoff();
+                if (lockedPromptRoutine != null) StopCoroutine(lockedPromptRoutine);
+                lockedPromptRoutine = StartCoroutine(ShowLockedPromptRoutine());
             }
             return;
         }
@@ -242,6 +249,40 @@ public class Hearth17F04FinaleController : MonoBehaviour
         daughterRoomUnlocked = false;
         SetHomeUnitAvailable(false);
         StartFlow(EnterHomeRoutine());
+    }
+
+    private bool IsBlockedByPreviousHouseholds()
+    {
+        if (!requirePreviousHouseholds)
+        {
+            return false;
+        }
+
+        if (Application.isEditor && allowDirectEntryInEditor)
+        {
+            return false;
+        }
+
+        return householdProgress == null || !householdProgress.AreFirstThreeCompleted;
+    }
+
+    private IEnumerator ShowLockedPromptRoutine()
+    {
+        // The V2 home terminal shows it in the status slot (top right); the keyboard footer used by older terminal
+        // layouts gets it too, and is hidden on V2 terminals.
+        homeTerminal.SetRuntimePrompt(previousHouseholdsLockedPrompt);
+        homeTerminal.SetStatusMessage(previousHouseholdsLockedPrompt);
+        yield return HearthGameClock.WaitRealtime(lockedPromptSeconds);
+        if (homeTerminal != null)
+        {
+            homeTerminal.SetStatusMessage(string.Empty);
+            if (currentStage == FinaleStage.Inactive || currentStage == FinaleStage.Complete)
+            {
+                homeTerminal.ClearRuntimePrompt();
+            }
+        }
+
+        lockedPromptRoutine = null;
     }
 
     public void BeginPhotoInspection()
@@ -926,7 +967,7 @@ public class Hearth17F04FinaleController : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             float t = duration <= 0f ? 1f : Mathf.Clamp01(elapsed / duration);
             SetBlackoutAlpha(Mathf.Lerp(start, targetAlpha, t));
             yield return null;
@@ -944,7 +985,7 @@ public class Hearth17F04FinaleController : MonoBehaviour
 
         if (useUnscaledTime)
         {
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return HearthGameClock.WaitRealtime(seconds);
         }
         else
         {

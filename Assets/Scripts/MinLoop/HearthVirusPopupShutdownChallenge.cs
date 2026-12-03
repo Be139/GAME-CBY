@@ -72,6 +72,12 @@ public class HearthVirusPopupShutdownChallenge : HearthShutdownChallenge
     private bool usingSecondUiHighTrustConfirmation;
     private System.Random random;
 
+    // Escape cancels the running challenge; the pause menu leaves Esc alone then (P still pauses).
+    public bool UsesEscape
+    {
+        get { return IsRunning && !completing && !usingSecondUiHighTrustConfirmation; }
+    }
+
     private sealed class PopupState
     {
         public RectTransform rect;
@@ -104,7 +110,7 @@ public class HearthVirusPopupShutdownChallenge : HearthShutdownChallenge
 
     private void Update()
     {
-        if (!IsRunning || completing)
+        if (!IsRunning || completing || HearthGameClock.BlocksGameplayInput)
         {
             return;
         }
@@ -405,7 +411,7 @@ public class HearthVirusPopupShutdownChallenge : HearthShutdownChallenge
 
         while (IsRunning && currentWaveSpawned < wave.popupCount)
         {
-            yield return new WaitForSecondsRealtime(wave.spawnInterval);
+            yield return HearthGameClock.WaitRealtime(wave.spawnInterval);
             if (IsRunning)
             {
                 SpawnWavePopup(wave);
@@ -538,7 +544,7 @@ public class HearthVirusPopupShutdownChallenge : HearthShutdownChallenge
         float elapsed = 0f;
         while (elapsed < popupEnterSeconds && popup.rect != null && !popup.dismissing)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += HearthGameClock.UnscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / popupEnterSeconds);
             float eased = 1f - Mathf.Pow(1f - t, 3f);
             popup.rect.anchoredPosition = Vector2.LerpUnclamped(start, popup.targetPosition, eased);
@@ -571,7 +577,7 @@ public class HearthVirusPopupShutdownChallenge : HearthShutdownChallenge
             Vector3 startScale = popup.rect.localScale;
             while (elapsed < popupDismissSeconds && popup.rect != null)
             {
-                elapsed += Time.unscaledDeltaTime;
+                elapsed += HearthGameClock.UnscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / popupDismissSeconds);
                 popup.rect.localScale = Vector3.Lerp(startScale, Vector3.one * 0.72f, t);
                 popup.group.alpha = 1f - t;
@@ -625,7 +631,7 @@ public class HearthVirusPopupShutdownChallenge : HearthShutdownChallenge
     {
         if (waveTransitionSeconds > 0f)
         {
-            yield return new WaitForSecondsRealtime(waveTransitionSeconds);
+            yield return HearthGameClock.WaitRealtime(waveTransitionSeconds);
         }
 
         waveRoutine = null;
@@ -658,7 +664,7 @@ public class HearthVirusPopupShutdownChallenge : HearthShutdownChallenge
             counterText.text = highTrustMode ? "SHUTDOWN CONFIRMED" : "ALL WARNING WAVES CLEARED";
         }
 
-        yield return new WaitForSecondsRealtime(0.16f);
+        yield return HearthGameClock.WaitRealtime(0.16f);
         PlayCue(challengeCompleteCueId);
         IsRunning = false;
         completing = false;

@@ -159,13 +159,29 @@ public class HearthActorAnimatorDriver : MonoBehaviour
         }
     }
 
+    // Scales the active state's authored playback speed (1 = as authored) without restarting it.
+    // HearthActorWalker uses it so the walk cycle slows down with the body when an actor starts or
+    // stops. A held pose (speed 0) stays held; the next Play / PlayLoop / PlayOnce resets the scale.
+    public void SetPlaybackScale(float scale)
+    {
+        ResolveAnimator();
+        if (animator == null || animator.speed <= 0f)
+        {
+            return;
+        }
+
+        StateSlot slot = FindState(activeStateId);
+        float authoredSpeed = slot != null ? Mathf.Max(0.01f, slot.playbackSpeed) : 1f;
+        animator.speed = authoredSpeed * Mathf.Max(0.01f, scale);
+    }
+
     public IEnumerator WaitForStateCompletion(string stateId, bool useUnscaledTime = false)
     {
         float duration = GetStateLength(stateId);
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             yield return null;
         }
     }

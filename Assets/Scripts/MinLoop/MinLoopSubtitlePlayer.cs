@@ -892,14 +892,14 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
     {
         while (playbackToken == playbackGeneration &&
                !manualAdvanceRequested &&
-               Input.GetKey(manualAdvanceKey))
+               (Input.GetKey(manualAdvanceKey) || HearthGameClock.BlocksGameplayInput))
         {
             yield return null;
         }
 
         while (playbackToken == playbackGeneration &&
                !manualAdvanceRequested &&
-               !Input.GetKeyDown(manualAdvanceKey))
+               (!Input.GetKeyDown(manualAdvanceKey) || HearthGameClock.BlocksGameplayInput))
         {
             yield return null;
         }
@@ -924,13 +924,28 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
     /// </summary>
     private List<string> BuildBodyPages(string text)
     {
-        var pages = new List<string>();
         int maxLines = bodyText != null ? bodyText.maxVisibleLines : 0;
-        if (bodyText == null ||
+        if (bodyText == null || maxLines >= 99)
+        {
+            return new List<string> { text };
+        }
+
+        return BuildPages(text, maxLines, CountBodyLines);
+    }
+
+    /// <summary>
+    /// The paging rule behind <see cref="BuildBodyPages"/>: pages of at most <paramref name="maxLines"/>
+    /// lines as counted by <paramref name="countLines"/>, broken after sentences first and between words
+    /// only when one sentence is longer than a page. Public so the editor subtitle validator pages lines
+    /// exactly the way the game does.
+    /// </summary>
+    public static List<string> BuildPages(string text, int maxLines, Func<string, int> countLines)
+    {
+        var pages = new List<string>();
+        if (countLines == null ||
             string.IsNullOrWhiteSpace(text) ||
             maxLines <= 0 ||
-            maxLines >= 99 ||
-            CountBodyLines(text) <= maxLines)
+            countLines(text) <= maxLines)
         {
             pages.Add(text);
             return pages;
@@ -940,7 +955,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
         foreach (string sentence in SplitSentences(text))
         {
             string candidate = current.Length == 0 ? sentence : current + " " + sentence;
-            if (CountBodyLines(candidate) <= maxLines)
+            if (countLines(candidate) <= maxLines)
             {
                 current = candidate;
                 continue;
@@ -952,7 +967,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
                 current = string.Empty;
             }
 
-            if (CountBodyLines(sentence) <= maxLines)
+            if (countLines(sentence) <= maxLines)
             {
                 current = sentence;
                 continue;
@@ -961,7 +976,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
             foreach (string word in sentence.Split(' '))
             {
                 string withWord = current.Length == 0 ? word : current + " " + word;
-                if (current.Length > 0 && CountBodyLines(withWord) > maxLines)
+                if (current.Length > 0 && countLines(withWord) > maxLines)
                 {
                     pages.Add(current);
                     current = word;
@@ -991,9 +1006,15 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
         return bodyText.GetTextInfo(value).lineCount;
     }
 
-    private static List<string> SplitSentences(string text)
+    /// <summary>Splits after words ending in . ! ? or … (closing quotes and brackets ignored).</summary>
+    public static List<string> SplitSentences(string text)
     {
         var sentences = new List<string>();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return sentences;
+        }
+
         string current = string.Empty;
         string[] words = text.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
         for (int i = 0; i < words.Length; i++)
@@ -1292,7 +1313,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
     {
         if (useUnscaledTime)
         {
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return HearthGameClock.WaitRealtime(seconds);
         }
         else
         {
@@ -1315,7 +1336,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < seconds && playbackToken == playbackGeneration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             desiredCanvasAlpha =
                 Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / seconds));
             ApplyDesiredCanvasAlpha();
@@ -1354,7 +1375,7 @@ public class MinLoopSubtitlePlayer : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < seconds && playbackToken == playbackGeneration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             float progress = Mathf.Clamp01(elapsed / seconds);
             // The card and the header carry the same words. Fading one out before the other comes in
             // keeps the screen from showing the line twice (a cross-fade did, for the whole transition).

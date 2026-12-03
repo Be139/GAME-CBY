@@ -476,7 +476,7 @@ public class HearthSfxCuePlayer : MonoBehaviour
         float elapsed = 0f;
         while (source != null && source.isPlaying && elapsed < seconds)
         {
-            elapsed += Time.unscaledDeltaTime;
+            elapsed += HearthGameClock.UnscaledDeltaTime;
             yield return null;
         }
 

@@ -98,7 +98,7 @@ public sealed class HearthInitialGameplayTutorialController : MonoBehaviour
             return;
         }
 
-        elapsedGameplaySeconds += Time.unscaledDeltaTime;
+        elapsedGameplaySeconds += HearthGameClock.UnscaledDeltaTime;
         if (elapsedGameplaySeconds >= effectiveGameplaySeconds)
         {
             BeginFade();
@@ -288,7 +288,7 @@ public sealed class HearthInitialGameplayTutorialController : MonoBehaviour
 
     private void UpdateFade()
     {
-        fadeElapsedSeconds += Time.unscaledDeltaTime;
+        fadeElapsedSeconds += HearthGameClock.UnscaledDeltaTime;
         float progress = fadeOutSeconds > 0f
             ? Mathf.Clamp01(fadeElapsedSeconds / fadeOutSeconds)
             : 1f;

@@ -11,6 +11,9 @@ public class HearthHouseholdCompletedEvent : UnityEvent<string>
 [DisallowMultipleComponent]
 public class HearthHouseholdProgressState : MonoBehaviour
 {
+    // the order of the evening's rounds (17F04, the inspector's own home, has its own gate in Hearth17F04FinaleController)
+    private static readonly string[] HouseholdOrder = { "17F01", "17F02", "17F03" };
+
     [SerializeField] private List<string> completedHouseholds = new List<string>();
     [SerializeField] private HearthHouseholdCompletedEvent householdCompleted = new HearthHouseholdCompletedEvent();
 
@@ -32,6 +35,22 @@ public class HearthHouseholdProgressState : MonoBehaviour
     public HearthHouseholdCompletedEvent HouseholdCompleted
     {
         get { return householdCompleted; }
+    }
+
+    // The first of 17F01-17F03 that comes before residentId and is not finished yet; empty when there is none
+    // (or residentId is not one of the three).
+    public string FirstUnfinishedBefore(string residentId)
+    {
+        int index = Array.IndexOf(HouseholdOrder, NormalizeResidentId(residentId));
+        for (int i = 0; i < index; i++)
+        {
+            if (!HasHouseholdCompleted(HouseholdOrder[i]))
+            {
+                return HouseholdOrder[i];
+            }
+        }
+
+        return string.Empty;
     }
 
     public bool HasHouseholdCompleted(string residentId)

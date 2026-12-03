@@ -28,6 +28,16 @@ public class MinLoopFlowController : MonoBehaviour
     [Header("Start")]
     [SerializeField] private bool resetFlowOnStart = true;
 
+    [Header("Household Order")]
+    [Tooltip("Built game: 17F01, 17F02 and 17F03 start in this order, and a finished household cannot be run again (its disposition and trust change would count twice).")]
+    [SerializeField] private bool enforceHouseholdOrder = true;
+    [Tooltip("The editor skips the order check, so one household can be tested on its own.")]
+    [SerializeField] private bool allowAnyOrderInEditor = true;
+    [SerializeField] private string householdClosedPrompt = "CASE CLOSED";
+    [Tooltip("{0} is replaced by the household that has to be finished first, e.g. 17F01.")]
+    [SerializeField] private string householdLockedPrompt = "FINISH {0} FIRST";
+    [SerializeField] private float householdPromptSeconds = 2.5f;
+
     [Header("Optional Feedback")]
     [SerializeField] private InteractionFeedbackController terminalOpenFeedback;
     [SerializeField] private InteractionFeedbackController accessCardFeedback;
@@ -265,6 +275,39 @@ public class MinLoopFlowController : MonoBehaviour
         SetStage(MinLoopStage.ResidentSummary);
         PlayFeedback(accessCardFeedback);
         terminalPresenter.ShowResidentSummary(RequestReplayFromTerminal);
+    }
+
+    public float HouseholdPromptSeconds
+    {
+        get { return householdPromptSeconds; }
+    }
+
+    // Empty when this household may start now; otherwise the short reason for the terminal's status line.
+    // Terminals ask before they close and start a replay or the 17F03 entry.
+    public string GetHouseholdStartRefusal(string residentId)
+    {
+        if (!enforceHouseholdOrder ||
+            (Application.isEditor && allowAnyOrderInEditor) ||
+            string.IsNullOrWhiteSpace(residentId))
+        {
+            return string.Empty;
+        }
+
+        ResolveReferences();
+        if (householdProgress == null)
+        {
+            return string.Empty;
+        }
+
+        if (householdProgress.HasHouseholdCompleted(residentId))
+        {
+            return householdClosedPrompt;
+        }
+
+        string unfinished = householdProgress.FirstUnfinishedBefore(residentId);
+        return string.IsNullOrEmpty(unfinished)
+            ? string.Empty
+            : (householdLockedPrompt ?? string.Empty).Replace("{0}", unfinished);
     }
 
     public void RequestReplayFromTerminal()

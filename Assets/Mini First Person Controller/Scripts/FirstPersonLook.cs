@@ -25,6 +25,13 @@ public class FirstPersonLook : MonoBehaviour
 
     void Update()
     {
+        // HEARTH: no mouse look while the game is paused (the cursor is free for the pause menu).
+        if (HearthGameClock.BlocksGameplayInput)
+        {
+            frameVelocity = Vector2.zero;
+            return;
+        }
+
         // Get smooth velocity.
         Vector2 mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
         Vector2 rawFrameVelocity = Vector2.Scale(mouseDelta, Vector2.one * sensitivity);

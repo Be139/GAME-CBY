@@ -367,7 +367,8 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
-        if (!Input.GetKeyDown(GetCurrentInteractionKey()))
+        if (!Input.GetKeyDown(GetCurrentInteractionKey()) ||
+            HearthGameClock.BlocksGameplayInput)
         {
             return;
         }

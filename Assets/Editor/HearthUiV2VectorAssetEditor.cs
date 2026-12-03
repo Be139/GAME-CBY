@@ -123,16 +123,20 @@ public static class HearthUiV2VectorAssetEditor
             " transparent V2 vector PNG sprites.");
     }
 
+    // 39 original parts plus the 4 frames added on 2026-08-12 (Inspection EntityPanelFrame 1600x932,
+    // Interaction HoldPromptFrame_V2 and PromptFrame 680x150, Terminal LobbyDialogueFrame 1460x248).
+    private const int ExpectedVectorPngCount = 43;
+
     [MenuItem("Tools/Hearth/UI V2/Vector Art/Validate Imported Sprites")]
     public static void ValidateImportedSprites()
     {
         string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { Root });
         List<string> issues = new List<string>();
 
-        if (guids.Length != 39)
+        if (guids.Length != ExpectedVectorPngCount)
         {
             issues.Add(
-                "Expected 39 vector PNGs but Unity currently sees " +
+                "Expected " + ExpectedVectorPngCount + " vector PNGs but Unity currently sees " +
                 guids.Length +
                 ".");
         }
@@ -156,7 +160,7 @@ public static class HearthUiV2VectorAssetEditor
         {
             Debug.Log(
                 "[HearthUiV2VectorAssetEditor] Validation passed for all " +
-                "39 imported vector PNG sprites.");
+                ExpectedVectorPngCount + " imported vector PNG sprites.");
         }
         else
         {

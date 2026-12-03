@@ -421,6 +421,6 @@ public class SmartDoorController : MonoBehaviour, IInteractable, IInteractionAva
 
     private float GetDeltaTime()
     {
-        return useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        return useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
     }
 }

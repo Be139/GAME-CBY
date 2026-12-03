@@ -240,7 +240,7 @@ public class HearthLocationHudView : MonoBehaviour
 
         while (elapsed < fadeDuration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / fadeDuration);
             float eased = 1f - Mathf.Pow(1f - t, 2f);
             canvasGroup.alpha = Mathf.Lerp(startAlpha, endAlpha, eased);
@@ -305,7 +305,7 @@ public class HearthLocationHudView : MonoBehaviour
 
         while (elapsed < fadeDuration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / fadeDuration);
             float eased = 1f - Mathf.Pow(1f - t, 2f);
             transform.localScale = Vector3.Lerp(startScale, Vector3.one, eased);
@@ -437,7 +437,7 @@ public class HearthLocationHudView : MonoBehaviour
     {
         if (useUnscaledTime)
         {
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return HearthGameClock.WaitRealtime(seconds);
         }
         else
         {

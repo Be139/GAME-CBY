@@ -184,6 +184,7 @@ public class HearthTvTerminalController : MonoBehaviour
     private Coroutine terminalRoutine;
     private Coroutine bootRoutine;
     private Coroutine cameraFocusRoutine;
+    private Coroutine timedStatusRoutine;
     private bool terminalInputReady;
     private bool terminalPresentationReady;
     private bool choiceInputEnabled = true;
@@ -607,6 +608,26 @@ public class HearthTvTerminalController : MonoBehaviour
         }
     }
 
+    // True when an open terminal would close on Escape this frame (the pause menu then leaves Esc alone).
+    public static bool AnyOpenTerminalUsesEscape
+    {
+        get
+        {
+            OpenTerminals.RemoveWhere(terminal => terminal == null || !terminal.IsOpen);
+            foreach (HearthTvTerminalController terminal in OpenTerminals)
+            {
+                if (terminal.terminalInputReady &&
+                    terminal.closeInputEnabled &&
+                    !terminal.postReplayAnalysisMode)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOpenTerminalRegistry()
     {
@@ -702,7 +723,7 @@ public class HearthTvTerminalController : MonoBehaviour
 
     private void Update()
     {
-        if (!IsOpen || !terminalInputReady)
+        if (!IsOpen || !terminalInputReady || HearthGameClock.BlocksGameplayInput)
         {
             return;
         }
@@ -878,6 +899,14 @@ public class HearthTvTerminalController : MonoBehaviour
                 GetHierarchyPath(transform),
                 this);
             return;
+        }
+
+        if (timedStatusRoutine != null)
+        {
+            // a refusal message from the last visit: do not carry it into this one
+            StopCoroutine(timedStatusRoutine);
+            timedStatusRoutine = null;
+            SetStatusMessage(string.Empty);
         }
 
         SetCanvasPresentationVisible(true);
@@ -1278,6 +1307,50 @@ public class HearthTvTerminalController : MonoBehaviour
         RefreshKeyboardHint();
     }
 
+    // A short notice in the V2 status slot (top right of the terminal chrome, HearthTerminalCompactChromeView) that
+    // leaves the primary action usable, e.g. the home terminal's "FINISH 17F01-17F03 FIRST". V2 terminals hide the
+    // keyboard footer that SetRuntimePrompt writes to. Empty clears it.
+    public void SetStatusMessage(string message)
+    {
+        terminalViewState.SetStatusOverride(message);
+        NotifyTerminalViewStateChanged();
+    }
+
+    // Household order (MinLoopFlowController, built game only): when this household may not start now, show the
+    // reason in the status line for a few seconds and leave the terminal open instead of starting it.
+    private bool RefuseHouseholdStart()
+    {
+        if (minLoopFlowController == null)
+        {
+            return false;
+        }
+
+        string refusal = minLoopFlowController.GetHouseholdStartRefusal(GetReplayResidentId());
+        if (string.IsNullOrEmpty(refusal))
+        {
+            return false;
+        }
+
+        if (timedStatusRoutine != null)
+        {
+            StopCoroutine(timedStatusRoutine);
+        }
+
+        SetStatusMessage(refusal);
+        timedStatusRoutine = StartCoroutine(ClearTimedStatusMessage(refusal, minLoopFlowController.HouseholdPromptSeconds));
+        return true;
+    }
+
+    private IEnumerator ClearTimedStatusMessage(string message, float seconds)
+    {
+        yield return HearthGameClock.WaitRealtime(seconds);
+        timedStatusRoutine = null;
+        if (terminalViewState.StatusMessage == message)
+        {
+            SetStatusMessage(string.Empty);
+        }
+    }
+
     public void SetCloseTerminalWhenChoiceSubmitted(bool value)
     {
         closeTerminalWhenChoiceSubmitted = value;
@@ -1330,6 +1403,11 @@ public class HearthTvTerminalController : MonoBehaviour
         if (primaryAction == HearthTerminalPrimaryAction.EnterUnit)
         {
             RequestEnterUnit();
+            return;
+        }
+
+        if (RefuseHouseholdStart())
+        {
             return;
         }
 
@@ -1440,6 +1518,11 @@ public class HearthTvTerminalController : MonoBehaviour
     public void RequestEnterUnit()
     {
         if (!primaryActionInputEnabled)
+        {
+            return;
+        }
+
+        if (RefuseHouseholdStart())
         {
             return;
         }
@@ -2232,9 +2315,9 @@ public class HearthTvTerminalController : MonoBehaviour
     private IEnumerator RunCameraTransitionWithTimeout(IEnumerator transition, float expectedDuration, bool focused)
     {
         Coroutine routine = StartCoroutine(transition);
-        float timeoutAt = Time.realtimeSinceStartup + Mathf.Max(0.1f, expectedDuration) + 1f;
+        float timeoutAt = HearthGameClock.UnscaledTime + Mathf.Max(0.1f, expectedDuration) + 1f;
 
-        while (cameraTransition != null && cameraTransition.IsTransitioning && Time.realtimeSinceStartup < timeoutAt)
+        while (cameraTransition != null && cameraTransition.IsTransitioning && HearthGameClock.UnscaledTime < timeoutAt)
         {
             yield return null;
         }
@@ -3810,8 +3893,8 @@ public class HearthTvTerminalController : MonoBehaviour
             yield break;
         }
 
-        float endTime = Time.realtimeSinceStartup + seconds;
-        while (Time.realtimeSinceStartup < endTime)
+        float endTime = HearthGameClock.UnscaledTime + seconds;
+        while (HearthGameClock.UnscaledTime < endTime)
         {
             yield return null;
         }

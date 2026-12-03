@@ -329,7 +329,8 @@ public class ViewSwitchController : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(switchKey) && !IsManualSwitchBlocked)
+        if (Input.GetKeyDown(switchKey) && !IsManualSwitchBlocked &&
+            !HearthGameClock.BlocksGameplayInput)
         {
             ToggleView();
         }
@@ -530,7 +531,7 @@ public class ViewSwitchController : MonoBehaviour
 
         while (elapsed < duration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             SetFadeAlpha(Mathf.Lerp(startAlpha, targetAlpha, t), true);
             yield return null;
@@ -543,7 +544,7 @@ public class ViewSwitchController : MonoBehaviour
     {
         if (useUnscaledTime)
         {
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return HearthGameClock.WaitRealtime(seconds);
         }
         else
         {

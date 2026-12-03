@@ -1,0 +1,72 @@
+# Household order in a built game (dev build): 17F02 before 17F01 is refused, a finished 17F01 cannot run again.
+# Lobby and 17F01 steps copied from full_route.txt (route.sh --print lobby f01); order checks added by hand.
+# lobby
+wait 2
+shot r01_title
+call HearthTitleScreenController StartGame
+wait 2
+skipintro
+wait 2
+auto on
+until HearthLobbyFlowController CurrentStage FreeExploration 120
+shot r02_lobby
+call HearthLobbyTaskTerminalInteractable Interact
+wait 2
+until HearthLobbyFlowController CurrentStage AssignmentTerminal 60
+wait 6
+call HearthLobbyFlowController ConfirmAssignmentTerminalClose
+wait 3
+call HearthLobbyElevatorInteractable Interact
+until HearthLobbyFlowController CurrentStage ArrivedFloor17 180
+wait 4
+shot r03_arrived
+# 17F02 before 17F01: refused, status line shows FINISH 17F01 FIRST, the flow stays in Corridor
+obj InspectionTerminal_17F02 Interact
+wait 5
+obj Terminal_17F02 RequestRobotReplay
+wait 0.5
+shot o01_17F02_locked
+until MinLoopFlowController CurrentStage Corridor 1
+wait 3
+shot o02_status_cleared
+obj Terminal_17F02 CloseTerminal
+wait 3
+# f01
+auto on
+obj InspectionTerminal_17F01 Interact
+wait 5
+obj Terminal_17F01 RequestRobotReplay
+until MinLoopFlowController CurrentStage CompanionReplay 30
+until HearthCompanion17F01ReplayController CurrentStep LookAtBoyPrompt 90
+wait 2
+call HearthCompanion17F01ReplayController CompleteCurrentStep
+until HearthCompanion17F01ReplayController CurrentStep LivingRoomObservation 90
+wait 5
+shot r06_morning
+wait 6
+call HearthCompanion17F01ReplayController CompleteCurrentStep
+wait 4
+until MinLoopFlowController CurrentStage DispositionChoice 90
+wait 3
+shot r08_dispo
+call MinLoopFlowController ChooseDispositionA
+wait 12
+until MinLoopFlowController CurrentStage Complete 60
+# 17F01 again after it is finished: refused, status line shows CASE CLOSED, the flow stays Complete
+obj InspectionTerminal_17F01 Interact
+wait 5
+obj Terminal_17F01 RequestRobotReplay
+wait 0.5
+shot o03_17F01_closed
+until MinLoopFlowController CurrentStage Complete 1
+wait 3
+obj Terminal_17F01 CloseTerminal
+wait 3
+# 17F02 now opens normally
+obj InspectionTerminal_17F02 Interact
+wait 5
+obj Terminal_17F02 RequestRobotReplay
+until MinLoopFlowController CurrentStage CompanionReplay 30
+wait 3
+shot o04_17F02_started
+quit

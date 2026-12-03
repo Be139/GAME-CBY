@@ -1,0 +1,43 @@
+# UI at a window size that is not 16:9 (run with -screen-fullscreen 0 -screen-width W -screen-height H).
+# Title, lobby dialogue, pause menu, assignment terminal, 17F01 terminal, companion replay HUD, end card.
+wait 3
+shot a01_title
+call HearthTitleScreenController StartGame
+wait 2
+skipintro
+wait 4
+shot a02_lobby_dialogue
+auto on
+until HearthLobbyFlowController CurrentStage FreeExploration 120
+wait 1
+shot a03_lobby_free
+auto off
+call HearthPauseMenuController TryOpen
+wait 1.5
+shot a04_pause
+call HearthPauseMenuController Resume
+auto on
+call HearthLobbyTaskTerminalInteractable Interact
+wait 2
+until HearthLobbyFlowController CurrentStage AssignmentTerminal 60
+wait 3
+shot a05_assignment
+wait 3
+call HearthLobbyFlowController ConfirmAssignmentTerminalClose
+wait 3
+call HearthLobbyElevatorInteractable Interact
+until HearthLobbyFlowController CurrentStage ArrivedFloor17 180
+wait 4
+obj InspectionTerminal_17F01 Interact
+wait 4
+shot a06_terminal_17F01
+obj Terminal_17F01 RequestRobotReplay
+until MinLoopFlowController CurrentStage CompanionReplay 30
+until HearthCompanion17F01ReplayController CurrentStep LookAtBoyPrompt 90
+wait 2
+shot a07_companion_hud
+auto off
+call HearthEndCardController Show
+wait 5
+shot a08_end_card
+quit

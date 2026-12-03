@@ -62,7 +62,7 @@ public class HearthScreenFader : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < duration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             canvasGroup.alpha = Mathf.Lerp(startAlpha, targetAlpha, t);
             ApplyInteractionState();

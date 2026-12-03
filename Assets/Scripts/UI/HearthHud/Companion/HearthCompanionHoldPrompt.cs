@@ -88,7 +88,8 @@ public class HearthCompanionHoldPrompt : MonoBehaviour, IPointerDownHandler, IPo
             return;
         }
 
-        bool keyboardHolding = allowKeyboardHold && Input.GetKey(holdKey);
+        bool keyboardHolding = allowKeyboardHold && Input.GetKey(holdKey) &&
+                               !HearthGameClock.BlocksGameplayInput;
         bool isHolding = keyboardHolding || (allowPointerHold && pointerHolding);
 
         if (isHolding && !wasHolding)
@@ -104,7 +105,7 @@ public class HearthCompanionHoldPrompt : MonoBehaviour, IPointerDownHandler, IPo
 
         if (isHolding)
         {
-            progress += Time.unscaledDeltaTime / Mathf.Max(0.1f, holdSeconds);
+            progress += HearthGameClock.UnscaledDeltaTime / Mathf.Max(0.1f, holdSeconds);
             if (progress >= 1f)
             {
                 progress = 1f;
@@ -113,7 +114,7 @@ public class HearthCompanionHoldPrompt : MonoBehaviour, IPointerDownHandler, IPo
         }
         else
         {
-            progress = Mathf.MoveTowards(progress, 0f, Time.unscaledDeltaTime * 1.25f);
+            progress = Mathf.MoveTowards(progress, 0f, HearthGameClock.UnscaledDeltaTime * 1.25f);
         }
 
         RefreshProgress();

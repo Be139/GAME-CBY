@@ -8,21 +8,13 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Creates and applies the two production typography roles used by HEARTH V2.
-/// Oxanium is the UI language; Chakra Petch is reserved for spoken body copy.
-/// Layout, text content, story references and active state are never changed.
+/// Validates the two production typography roles used by HEARTH V2: the theme UI font (Rajdhani-Medium SDF)
+/// for interface text and the theme dialogue font (Chakra Petch) for spoken or written story lines.
+/// Read-only: layout, text content, story references and active state are never changed.
 /// </summary>
 public static class HearthTypographyTools
 {
     private const string MenuRoot = "Tools/Hearth/Validation/UI/";
-    private const string UiFontSourcePath =
-        "Assets/UI/HEARTH/V2/Fonts/Oxanium/Oxanium-VariableFont_wght.ttf";
-    private const string UiFontAssetPath =
-        "Assets/UI/HEARTH/V2/Fonts/Oxanium/Oxanium_UI SDF.asset";
-    private const string DialogueFontSourcePath =
-        "Assets/UI/HEARTH/V2/Fonts/ChakraPetch/ChakraPetch-Regular.ttf";
-    private const string DialogueFontAssetPath =
-        "Assets/UI/HEARTH/V2/Fonts/ChakraPetch/ChakraPetch_Dialogue SDF.asset";
     private const string ThemePath =
         "Assets/UI/HEARTH/V2/Profiles/Hearth_UiV2Theme.asset";
 
@@ -39,11 +31,6 @@ public static class HearthTypographyTools
         "Assets/Prefabs/UI/HearthHud/V2/Terminals/Terminal_Lobby_Assignment_V2.prefab",
         "Assets/Prefabs/UI/HearthSubtitle/V2/HearthSubtitleVisualCanvas_V2.prefab"
     };
-
-    /// <summary>
-    /// Reapplies semantic font roles without changing layout, text or story data.
-    /// Open scenes are marked dirty but are deliberately not auto-saved.
-    /// </summary>
 
     [MenuItem(MenuRoot + "Validate Production Fonts")]
     public static void ValidateProductionFonts()
@@ -93,8 +80,8 @@ public static class HearthTypographyTools
         if (errors.Count == 0)
         {
             Debug.Log(
-                "[HEARTH Typography] Validation passed. " + checkedTexts +
-                " TMP text components use the expected Oxanium/Chakra Petch role.");
+                "[HEARTH Typography] Validation passed. " + checkedTexts + " TMP text components use the expected " +
+                theme.UiFontAsset.name + " / " + theme.DialogueFontAsset.name + " role.");
             return;
         }
 
@@ -103,6 +90,12 @@ public static class HearthTypographyTools
             string.Join("\n- ", errors));
     }
 
+    // The expected font follows the rules the game applies at runtime:
+    // - a text bound in a HearthUiTypography gets the dialogue font for role Subtitle and the UI font for any
+    //   other role (HearthUiTypography.Apply);
+    // - otherwise the dialogue bodies of HearthDialogueSurface, HearthSubtitleViewBindings and
+    //   MinLoopSubtitlePlayer, and the intro captions of HearthIntroCinematic, are story lines (dialogue font);
+    // - every other text is interface text (UI font).
     private static void ValidateHierarchy(
         GameObject root,
         string sourceLabel,
@@ -113,26 +106,59 @@ public static class HearthTypographyTools
         HashSet<TMP_Text> dialogueBodies = new HashSet<TMP_Text>();
         foreach (HearthDialogueSurface surface in root.GetComponentsInChildren<HearthDialogueSurface>(true))
         {
-            if (surface.BodyText != null)
-            {
-                dialogueBodies.Add(surface.BodyText);
-            }
+            AddText(dialogueBodies, surface.BodyText);
         }
 
         foreach (HearthSubtitleViewBindings bindings in root.GetComponentsInChildren<HearthSubtitleViewBindings>(true))
         {
-            if (bindings.BodyText != null)
+            AddText(dialogueBodies, bindings.BodyText);
+        }
+
+        foreach (MinLoopSubtitlePlayer player in root.GetComponentsInChildren<MinLoopSubtitlePlayer>(true))
+        {
+            AddText(dialogueBodies, ReadTextField(player, "bodyText"));
+        }
+
+        foreach (HearthIntroCinematic intro in root.GetComponentsInChildren<HearthIntroCinematic>(true))
+        {
+            AddText(dialogueBodies, ReadTextField(intro, "captionText"));
+        }
+
+        Dictionary<TMP_Text, HearthUiTextRole> boundRoles = new Dictionary<TMP_Text, HearthUiTextRole>();
+        foreach (HearthUiTypography typography in root.GetComponentsInChildren<HearthUiTypography>(true))
+        {
+            HearthUiTypography.TextBinding[] bindings = typography.Texts;
+            for (int i = 0; bindings != null && i < bindings.Length; i++)
             {
-                dialogueBodies.Add(bindings.BodyText);
+                if (bindings[i].text != null)
+                {
+                    boundRoles[bindings[i].text] = bindings[i].role;
+                }
             }
         }
 
         foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
         {
-            TMP_FontAsset expected = dialogueBodies.Contains(text)
-                ? theme.DialogueFontAsset
-                : theme.UiFontAsset;
             checkedTexts++;
+            bool dialogue;
+            HearthUiTextRole role;
+            if (boundRoles.TryGetValue(text, out role))
+            {
+                dialogue = role == HearthUiTextRole.Subtitle;
+                if (!dialogue && dialogueBodies.Contains(text))
+                {
+                    errors.Add(
+                        sourceLabel + " / " + GetHierarchyPath(text.transform) + " is a dialogue body but is bound as " +
+                        role + " in a HearthUiTypography, so the two would set different fonts at runtime.");
+                    continue;
+                }
+            }
+            else
+            {
+                dialogue = dialogueBodies.Contains(text);
+            }
+
+            TMP_FontAsset expected = dialogue ? theme.DialogueFontAsset : theme.UiFontAsset;
             if (text.font != expected)
             {
                 errors.Add(
@@ -141,6 +167,20 @@ public static class HearthTypographyTools
                     (text.font != null ? text.font.name : "<null>"));
             }
         }
+    }
+
+    private static void AddText(HashSet<TMP_Text> set, TMP_Text text)
+    {
+        if (text != null)
+        {
+            set.Add(text);
+        }
+    }
+
+    private static TMP_Text ReadTextField(UnityEngine.Object owner, string fieldName)
+    {
+        SerializedProperty property = new SerializedObject(owner).FindProperty(fieldName);
+        return property != null ? property.objectReferenceValue as TMP_Text : null;
     }
 
     private static string GetHierarchyPath(Transform target)

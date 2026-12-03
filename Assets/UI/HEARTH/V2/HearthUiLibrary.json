@@ -249,7 +249,7 @@
       "appears": "人类与陪伴视角切换；运行时创建/管理",
       "coexist": "切换完成后退出，恢复目标视角 HUD",
       "excludes": "切换中禁止操作；遮盖全部低层界面",
-      "layer": "ViewTransition=32767",
+      "layer": "ViewTransition=30000（2026-12-02 由 32767 调低，让系统菜单 SystemMenu=32000 在最上层）",
       "status": "运行时流程对象；从 ViewSwitchController 定位，不作为新页面模板"
     },
     {
@@ -266,15 +266,39 @@
     },
     {
       "id": "end-card",
-      "title": "结束画面（再玩一次 / 退出）",
+      "title": "结束画面（回到标题 / 退出）",
       "asset": "Assets/Scenes/SampleScene.unity",
       "sceneObject": "Gameplay/Finale_17F04/UI/EndCard_17F04",
-      "owner": "HearthEndCardController（由 Hearth17F04FinaleController 在结尾字幕和黑场停留后调用 Show）",
-      "appears": "17F04 结尾字幕播完、黑场停留之后；淡入 1.5 秒，再过 1.5 秒才接受按键。Space/Enter 重新载入场景从开场运镜开始，Esc 退出（编辑器里停止 Play）",
-      "coexist": "只有自身的黑底、HEARTH 标题、致谢句和按键提示",
-      "excludes": "作为外部模态登记到 HearthUiStateCoordinator，并关掉人类 HUD 的按键，Tab/Esc 菜单不会在下面打开；普通 HUD、交互和字幕都不显示",
+      "owner": "HearthEndCardController（由 Hearth17F04FinaleController 在结尾字幕和黑场停留后调用 Show）；菜单行由 HearthSystemMenuView 绘制",
+      "appears": "17F04 结尾字幕播完、黑场停留之后；淡入 1.5 秒，淡入结束前不接受输入。菜单 RETURN TO TITLE（重新载入场景，停在标题画面）/ QUIT GAME（退出；编辑器里停止 Play），上下键或鼠标悬停选择，Space/Enter/点击确认",
+      "coexist": "只有自身的黑底、HEARTH 标题、致谢句（界面字体 Rajdhani）、两行菜单和按键提示",
+      "excludes": "作为外部模态登记到 HearthUiStateCoordinator，并关掉人类 HUD 的按键，Tab 菜单和 Esc/P 暂停菜单都不会在下面打开；普通 HUD、交互和字幕都不显示",
       "layer": "EndCard=9200（高于 Epilogue 9100 和 FinaleBlackout 9000）",
-      "status": "2026-12-02 新增；同日 Play 全流程验证：结尾后显示，Play Again 重新从开场运镜开始，Console 无错误"
+      "status": "2026-12-02 新增；第二轮把按键提示改成与标题、暂停菜单共用的菜单（文字都用界面字体），Play Again 改为回到标题。全流程验证见脚本使用说明总表第 7 节"
+    },
+    {
+      "id": "title-screen",
+      "title": "标题画面（开始 / 设置 / 退出）",
+      "asset": "Assets/Scenes/SampleScene.unity",
+      "sceneObject": "Gameplay/UI/TitleScreen",
+      "owner": "HearthTitleScreenController（HearthLobbyFlowController 在开场运镜前等待它的 Run()）；菜单行由 HearthSystemMenuView 绘制，设置页由 HearthSystemSettings 提供",
+      "appears": "每次载入场景（启动游戏、结束画面或暂停菜单选 RETURN TO TITLE）后、开场运镜之前。菜单 START / SETTINGS / QUIT GAME；SETTINGS 为四个音量通道和显示模式（全屏/窗口）。背景是开场运镜第一个镜头的实时画面，在两个时刻之间缓慢漂移；START 淡到黑后交给开场运镜，开场从同一片黑开始",
+      "coexist": "只有自身：背景画面、HEARTH 标志、菜单、按键提示、版本号和淡入淡出用的黑幕",
+      "excludes": "显示期间人类视角相机停止渲染；暂停菜单不能打开；不显示 HUD、交互提示和字幕",
+      "layer": "SystemMenu=32000（所有界面之上）",
+      "status": "2026-12-02 新增（工具 Docs/VisualPipeline/tools/system_menus_1202.cs，可重复运行）"
+    },
+    {
+      "id": "pause-menu",
+      "title": "暂停菜单（继续 / 设置 / 回到标题 / 退出）",
+      "asset": "Assets/Scenes/SampleScene.unity",
+      "sceneObject": "Gameplay/UI/PauseMenu",
+      "owner": "HearthPauseMenuController（先于其他脚本处理按键）；菜单行由 HearthSystemMenuView 绘制，设置页与标题画面共用 HearthSystemSettings",
+      "appears": "游戏中按 P 随时打开；按 Esc 只在 Esc 没有别的用途时打开（未开 HUD 页面、没有会被 Esc 关掉的终端、不在 17F03 回顾视图、不在进行中的关机挑战）；游戏包里窗口失去焦点时自动打开。菜单 RESUME / SETTINGS / RETURN TO TITLE / QUIT GAME",
+      "coexist": "半透明压暗、PAUSED 标题、菜单与按键提示；下面的画面、对白和 HUD 保持原样静止",
+      "excludes": "打开时经 HearthGameClock 暂停：剧情计时、语音、字幕和演出一起停，Time.timeScale=0，AudioListener 暂停（菜单音效除外）；登记外部模态、锁住玩家控制、释放鼠标。标题画面或结束画面显示时不能打开",
+      "layer": "SystemMenu=32000（所有界面之上）",
+      "status": "2026-12-02 新增（工具 Docs/VisualPipeline/tools/system_menus_1202.cs，可重复运行）。人类 HUD 的 Tab 系统菜单页（主菜单、今日巡检、历史、设置、退出确认）同日起也会暂停游戏"
     }
   ]
 }

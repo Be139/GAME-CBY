@@ -78,7 +78,7 @@ public class HearthCompanionHudController : MonoBehaviour
         if (rootCanvasGroup != null && rootPresentationTarget)
         {
             rootCanvasGroup.alpha = Mathf.MoveTowards(
-                rootCanvasGroup.alpha, 1f, Time.unscaledDeltaTime / 0.22f);
+                rootCanvasGroup.alpha, 1f, HearthGameClock.UnscaledDeltaTime / 0.22f);
         }
     }
 
@@ -1024,7 +1024,7 @@ public class HearthCompanionHudController : MonoBehaviour
 
     private System.Collections.IEnumerator HideDecisionAfter(float seconds)
     {
-        yield return new WaitForSecondsRealtime(Mathf.Max(0.1f, seconds));
+        yield return HearthGameClock.WaitRealtime(Mathf.Max(0.1f, seconds));
         if (decisionPanelView != null)
         {
             decisionPanelView.HideImmediate();
@@ -1057,7 +1057,7 @@ public class HearthCompanionHudController : MonoBehaviour
     private System.Collections.IEnumerator HideCenterMessageAfter(
         float seconds)
     {
-        yield return new WaitForSecondsRealtime(Mathf.Max(0.1f, seconds));
+        yield return HearthGameClock.WaitRealtime(Mathf.Max(0.1f, seconds));
         if (centerMessageText != null)
         {
             centerMessageText.gameObject.SetActive(false);

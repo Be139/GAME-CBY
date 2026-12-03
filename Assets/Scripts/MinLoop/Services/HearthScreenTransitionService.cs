@@ -72,7 +72,7 @@ public sealed class HearthScreenTransitionService : MonoBehaviour
         while (elapsed < seconds)
         {
             elapsed += useUnscaledTime
-                ? Time.unscaledDeltaTime
+                ? HearthGameClock.UnscaledDeltaTime
                 : Time.deltaTime;
             ApplyFallbackAlpha(Mathf.Lerp(
                 start,

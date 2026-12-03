@@ -130,7 +130,7 @@ public class HearthPhotoFrameInteractable : MonoBehaviour, IInteractable, IInter
 
     private void Update()
     {
-        if (!viewOpen || transitioning)
+        if (!viewOpen || transitioning || HearthGameClock.BlocksGameplayInput)
         {
             return;
         }

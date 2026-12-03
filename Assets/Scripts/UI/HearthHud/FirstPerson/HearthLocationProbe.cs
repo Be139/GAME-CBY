@@ -293,7 +293,7 @@ public class HearthLocationProbe : MonoBehaviour
 
     private IEnumerator AutoCloseHomeWelcomeRoutine()
     {
-        yield return new WaitForSecondsRealtime(homeWelcomeAutoCloseSeconds);
+        yield return HearthGameClock.WaitRealtime(homeWelcomeAutoCloseSeconds);
         autoCloseRoutine = null;
 
         if (hudController != null && hudController.CurrentPageId == HearthFirstPersonHudPageId.Slide06HomeWelcome)

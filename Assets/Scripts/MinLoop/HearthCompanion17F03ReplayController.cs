@@ -113,10 +113,8 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
 
     [Header("Night Door And Movement")]
     [SerializeField] private SmartDoorController daughterDoor;
-    [SerializeField] private float daughterWalkSpeed = 1.1f;
-    [SerializeField] private float daughterRotateSpeed = 360f;
-    [SerializeField] private float actorSnapDistance = 0.03f;
-    [SerializeField] private float actorNoProgressSeconds = 1.25f;
+    [Tooltip("Walking (speed, acceleration, turning, walk-cycle cadence) lives on this component on the daughter's move root. Found on the move root when empty.")]
+    [SerializeField] private HearthActorWalker daughterWalker;
 
     [Header("Dialogue Assets")]
     [SerializeField] private HearthDialogueSequence terminalEntrySequence;
@@ -256,10 +254,6 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
     private void OnValidate()
     {
         replayInteractionRange = Mathf.Max(0.1f, replayInteractionRange);
-        daughterWalkSpeed = Mathf.Max(0.01f, daughterWalkSpeed);
-        daughterRotateSpeed = Mathf.Max(1f, daughterRotateSpeed);
-        actorSnapDistance = Mathf.Max(0.001f, actorSnapDistance);
-        actorNoProgressSeconds = Mathf.Max(0.1f, actorNoProgressSeconds);
         fadeOutSeconds = Mathf.Max(0f, fadeOutSeconds);
         blackHoldSeconds = Mathf.Max(0f, blackHoldSeconds);
         fadeInSeconds = Mathf.Max(0f, fadeInSeconds);
@@ -635,7 +629,7 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
         yield return WaitSeconds(afterDoorOpenSeconds);
         PlayActorLoop(daughterAnimation, daughterWalkId);
         StartStorySfxLoop(daughterWalkCueId);
-        yield return MoveActorAlongPath(daughterMoveRoot, daughterNightPathPoints);
+        yield return WalkDaughter(daughterNightPathPoints);
         StopStorySfx(daughterWalkCueId);
 
         currentStep = ReplayStep.NightDialogue;
@@ -1203,43 +1197,24 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
         }
     }
 
-    private IEnumerator MoveActorAlongPath(Transform actor, Transform[] path)
+    // Walks the daughter's move root through the night path with the shared HearthActorWalker.
+    private IEnumerator WalkDaughter(Transform[] path)
     {
-        if (actor == null || path == null) yield break;
-        for (int i = 0; i < path.Length; i++)
+        if (daughterMoveRoot == null || path == null) yield break;
+        if (daughterWalker == null || daughterWalker.transform != daughterMoveRoot)
         {
-            if (path[i] != null) yield return MoveActorToAnchor(actor, path[i]);
-        }
-    }
-
-    private IEnumerator MoveActorToAnchor(Transform actor, Transform anchor)
-    {
-        float lastDistance = Vector3.Distance(actor.position, anchor.position);
-        float noProgress = 0f;
-        while ((actor.position - anchor.position).sqrMagnitude > actorSnapDistance * actorSnapDistance)
-        {
-            float delta = GetDeltaTime();
-            actor.position = Vector3.MoveTowards(actor.position, anchor.position, daughterWalkSpeed * delta);
-            actor.rotation = Quaternion.RotateTowards(actor.rotation, anchor.rotation, daughterRotateSpeed * delta);
-            float distance = Vector3.Distance(actor.position, anchor.position);
-            if (lastDistance - distance > 0.001f)
-            {
-                noProgress = 0f;
-                lastDistance = distance;
-            }
-            else
-            {
-                noProgress += delta;
-                if (noProgress >= actorNoProgressSeconds)
-                {
-                    Debug.LogWarning("[HearthCompanion17F03ReplayController] Actor path stalled at " + anchor.name + ". Snapping to keep the flow running.", this);
-                    break;
-                }
-            }
-            yield return null;
+            daughterWalker = daughterMoveRoot.GetComponent<HearthActorWalker>();
         }
 
-        actor.SetPositionAndRotation(anchor.position, anchor.rotation);
+        if (daughterWalker == null)
+        {
+            // Scene not set up yet: walk with the old cruise speed and no cadence matching.
+            Debug.LogWarning("[HearthCompanion17F03ReplayController] No HearthActorWalker on " + daughterMoveRoot.name + "; adding one with default settings.", this);
+            daughterWalker = daughterMoveRoot.gameObject.AddComponent<HearthActorWalker>();
+            daughterWalker.Configure(1.1f, 220f, daughterAnimation, daughterWalkId);
+        }
+
+        yield return daughterWalker.WalkPath(path, GetDeltaTime);
     }
 
     private IEnumerator FadeBlackTo(float target, float duration)
@@ -1280,7 +1255,7 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
 
     private float GetDeltaTime()
     {
-        return useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        return useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
     }
 
     private void EnsureBlackoutOverlay()

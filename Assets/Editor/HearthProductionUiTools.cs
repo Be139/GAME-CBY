@@ -53,6 +53,8 @@ public static partial class HearthProductionUiTools
     private const string InteractionPromptFramePng =
         "Assets/UI/HEARTH/V2/VectorParts/Interaction/HUD_Interaction_PromptFrame_680x150.png";
     private const int FirstTerminalIndex = 5;
+    // F03 disposition dimmer: the reviewed look since 2026-10-29 (0.82 before that).
+    private const float F03SelectionDimmerAlpha = 0.22f;
 
     private static readonly string[] CanonicalPrefabs =
     {
@@ -227,7 +229,8 @@ public static partial class HearthProductionUiTools
         {
             Debug.LogError(
                 "[Production UI] Doorway navigation validation found " + issues +
-                " visual difference(s). Run Apply Approved Terminal And F03 Repairs.");
+                " visual difference(s). Align the listed RectTransforms or text settings with the " +
+                "17F01 source Prefab in Prefab Mode; the old repair menu that rewrote them is retired.");
         }
     }
 
@@ -247,8 +250,9 @@ public static partial class HearthProductionUiTools
         else
         {
             Debug.LogError(
-                "[Production UI] Approved F03/Hold E validation found " + issues +
-                " issue(s). Run Apply Approved Terminal And F03 Repairs.");
+                "[Production UI] F03/Hold E presentation validation found " + issues +
+                " issue(s) against the 2026-12-02 baseline. Fix the listed object in Prefab Mode; " +
+                "if the change was deliberate, update the expected values in HearthProductionUiTools.");
         }
     }
 
@@ -604,24 +608,23 @@ public static partial class HearthProductionUiTools
 
     private static int ValidateApprovedSimplifiedTerminalPresentation()
     {
+        // Baseline 2026-12-02 (the reviewed look since the 2026-10-29 and 2026-11-16 UI passes).
         int issues = 0;
         string lobbyPath = TerminalFolder + "Terminal_Lobby_Assignment_V2.prefab";
-        Sprite expectedLobbyFrame = AssetDatabase.LoadAssetAtPath<Sprite>(
-            LobbyDialogueFramePng);
         GameObject lobbyRoot = PrefabUtility.LoadPrefabContents(lobbyPath);
         try
         {
             Transform panel = FindNamed(lobbyRoot.transform, "FieldUnitPanel");
             Image background = panel != null ? panel.GetComponent<Image>() : null;
             if (panel == null || background == null ||
-                background.sprite != expectedLobbyFrame ||
+                background.sprite == null ||
                 !TopLeftRectMatches(
                     panel as RectTransform,
                     new Rect(230f, 745f, 1460f, 248f)))
             {
                 Debug.LogError(
-                    "[Production UI] Lobby Field Unit surface is not using the " +
-                    "approved simplified 1460x248 frame.");
+                    "[Production UI] Lobby Field Unit surface must be the 1460x248 " +
+                    "frame region with a frame Sprite assigned.");
                 issues++;
             }
 
@@ -660,7 +663,7 @@ public static partial class HearthProductionUiTools
                 !TopLeftRectMatches(
                     hint.rectTransform,
                     new Rect(1110f, 334f, 300f, 36f)) ||
-                !TextHasFixedSize(hint, 26f) ||
+                !TextHasFixedSize(hint, 18f) ||
                 hint.alignment != TextAlignmentOptions.TopRight ||
                 ColorDistance(hint.color, expectedOrange) > 0.01f)
             {
@@ -678,10 +681,16 @@ public static partial class HearthProductionUiTools
         GameObject humanRoot = PrefabUtility.LoadPrefabContents(HumanPrefab);
         try
         {
+            // Slide09 has used the lower 1080x470 panel since 2026-10-29; Slide14 keeps 1200x620.
             string[] pageNames =
             {
                 "Slide09_FinalChoice",
                 "Slide14_FinalChoiceReturn"
+            };
+            Rect[] pageRects =
+            {
+                new Rect(420f, 350f, 1080f, 470f),
+                new Rect(360f, 180f, 1200f, 620f)
             };
             for (int i = 0; i < pageNames.Length; i++)
             {
@@ -689,13 +698,12 @@ public static partial class HearthProductionUiTools
                 Transform panel = page != null
                     ? FindNamed(page, "V2_PagePanel")
                     : null;
-                if (!TopLeftRectMatches(
-                        panel as RectTransform,
-                        new Rect(360f, 180f, 1200f, 620f)))
+                if (!TopLeftRectMatches(panel as RectTransform, pageRects[i]))
                 {
                     Debug.LogError(
-                        "[Production UI] " + pageNames[i] +
-                        " is not using the centred 1200x620 Final Response panel.");
+                        "[Production UI] " + pageNames[i] + " V2_PagePanel is not the " +
+                        pageRects[i].width + "x" + pageRects[i].height + " Final Response panel at (" +
+                        pageRects[i].x + ", " + pageRects[i].y + ").");
                     issues++;
                 }
             }
@@ -814,17 +822,18 @@ public static partial class HearthProductionUiTools
                 return 1;
             }
 
+            // Baseline 2026-12-02 (the reviewed look since the 2026-10-29 and 2026-11-16 UI passes).
+            // The frame Sprite itself follows the UI direction (thin line tinted by meaning), so only
+            // its presence and placement are checked here.
             Image backdrop = backdropTransform.GetComponent<Image>();
-            Sprite expectedBackdrop = AssetDatabase.LoadAssetAtPath<Sprite>(
-                InspectionFramePng);
-            if (backdrop == null || backdrop.sprite != expectedBackdrop ||
+            if (backdrop == null || backdrop.sprite == null ||
                 !TopLeftRectMatches(
                     backdropTransform as RectTransform,
                     new Rect(160f, 74f, 1600f, 932f)))
             {
                 Debug.LogError(
-                    "[Production UI] F03 wide inspection frame is not the approved " +
-                    "1600x932 centred substrate.");
+                    "[Production UI] F03 wide inspection frame must be a centred " +
+                    "1600x932 Image with a frame Sprite assigned.");
                 issues++;
             }
 
@@ -861,12 +870,14 @@ public static partial class HearthProductionUiTools
             TMP_Text speaker = FindText(surfaceTransform, "Speaker");
             TMP_Text body = FindText(surfaceTransform, "Body");
             TMP_Text hint = FindText(surfaceTransform, "AdvanceHint");
-            if (!TextHasFixedSize(speaker, 52f) ||
-                !TextHasFixedSize(body, 26f) ||
-                !TextHasFixedSize(hint, 26f))
+            // Nothing re-applies sizes to this surface at runtime, so the authored sizes are what is drawn.
+            if (!TextHasFixedSize(speaker, 34f) ||
+                !TextHasFixedSize(body, 28f) ||
+                !TextHasFixedSize(hint, 18f))
             {
                 Debug.LogError(
-                    "[Production UI] F03 Field Unit typography must be 52/26/26.");
+                    "[Production UI] F03 Field Unit typography must stay 34/28/18 " +
+                    "(speaker/body/hint, auto size off).");
                 issues++;
             }
             if (speaker == null || speaker.text != "Field Unit" ||
@@ -884,18 +895,24 @@ public static partial class HearthProductionUiTools
                 Vector2.Distance(dimmerRect.anchorMax, Vector2.one) > 0.01f ||
                 dimmerRect.offsetMin.sqrMagnitude > 0.01f ||
                 dimmerRect.offsetMax.sqrMagnitude > 0.01f ||
-                Mathf.Abs(dimmer.color.a - 0.82f) > 0.01f)
+                Mathf.Abs(dimmer.color.a - F03SelectionDimmerAlpha) > 0.01f)
             {
                 Debug.LogError(
-                    "[Production UI] F03 selection dimmer is not full-screen at alpha 0.82.");
+                    "[Production UI] F03 selection dimmer is not full-screen at alpha " +
+                    F03SelectionDimmerAlpha.ToString("0.00") + ".");
                 issues++;
             }
 
-            if (!(surfaceTransform.GetSiblingIndex() < dimmerTransform.GetSiblingIndex() &&
-                  dimmerTransform.GetSiblingIndex() < choiceTransform.GetSiblingIndex()))
+            // The panel itself raises the dimmer and then the choices to the top whenever the choice
+            // phase starts (Hearth17F03InspectionPanel.RefreshModeVisuals), so the authored sibling
+            // order does not decide what is drawn; both layers must be bound for that to happen.
+            SerializedObject panelObject = new SerializedObject(controller);
+            if (panelObject.FindProperty("fullscreenSelectionDimmer").objectReferenceValue != dimmer ||
+                panelObject.FindProperty("choiceRoot").objectReferenceValue != choiceTransform.gameObject)
             {
                 Debug.LogError(
-                    "[Production UI] F03 authored order must be dialogue < dimmer < choices.");
+                    "[Production UI] F03 panel must bind FullscreenSelectionDimmer and " +
+                    "DispositionChoiceRoot so the choice phase draws dimmer < choices on top.");
                 issues++;
             }
         }
@@ -910,8 +927,6 @@ public static partial class HearthProductionUiTools
     private static int ValidateHoldPromptPresentation()
     {
         int issues = 0;
-        Sprite expectedSprite = AssetDatabase.LoadAssetAtPath<Sprite>(
-            InteractionPromptFramePng);
         GameObject root = PrefabUtility.LoadPrefabContents(CompanionPrefab);
         try
         {
@@ -935,7 +950,9 @@ public static partial class HearthProductionUiTools
                 return 1;
             }
 
-            if (frame.sprite != expectedSprite || frame.type != Image.Type.Sliced ||
+            // Baseline 2026-12-02: the frame Sprite follows the UI direction (currently the StyleKit chip),
+            // so the check covers how it is drawn, not which PNG it is.
+            if (frame.sprite == null || frame.type != Image.Type.Sliced ||
                 frameTransform.GetSiblingIndex() != 0 ||
                 Vector2.Distance(frameRect.anchorMin, Vector2.zero) > 0.01f ||
                 Vector2.Distance(frameRect.anchorMax, Vector2.one) > 0.01f ||
@@ -943,19 +960,16 @@ public static partial class HearthProductionUiTools
                 frameRect.offsetMax.sqrMagnitude > 0.01f)
             {
                 Debug.LogError(
-                    "[Production UI] HoldPromptFrameV2 is not the full-stretch " +
-                    "9-sliced approved Sprite.");
+                    "[Production UI] HoldPromptFrameV2 must be the first child, stretched over " +
+                    "the prompt and drawn 9-sliced with a frame Sprite assigned.");
                 issues++;
             }
 
-            if (expectedSprite == null ||
-                Vector4.Distance(
-                    expectedSprite.border,
-                    new Vector4(48f, 48f, 48f, 48f)) > 0.01f)
+            if (frame.sprite != null && frame.sprite.border.sqrMagnitude < 0.01f)
             {
                 Debug.LogError(
-                    "[Production UI] Shared E/Hold E Sprite border must remain " +
-                    "48 px on the 2x PNG.");
+                    "[Production UI] The E/Hold E frame Sprite has no 9-slice border, so it " +
+                    "would stretch its corners.");
                 issues++;
             }
 

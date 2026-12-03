@@ -244,6 +244,7 @@ public class HearthFirstPersonHudController : MonoBehaviour
             SetPersistentVisible(true);
             HideFocusRects();
             SetPlayerControlsLocked(false);
+            SetSystemMenuPause(false);
             pageShown.Invoke(currentPageId);
             return;
         }
@@ -254,6 +255,7 @@ public class HearthFirstPersonHudController : MonoBehaviour
             Debug.LogWarning("[HearthFirstPersonHudController] Page not found: " + pageId, this);
             SetPersistentVisible(true);
             SetPlayerControlsLocked(false);
+            SetSystemMenuPause(false);
             return;
         }
 
@@ -272,6 +274,7 @@ public class HearthFirstPersonHudController : MonoBehaviour
         }
         SetPersistentVisible(page.KeepPersistentHudVisible);
         SetPlayerControlsLocked(ShouldLockPlayerControls(pageId));
+        SetSystemMenuPause(IsSystemMenuPage(pageId));
         RefreshPageHelpers();
         PlayPageAudio(pageId);
         pageShown.Invoke(currentPageId);
@@ -282,6 +285,7 @@ public class HearthFirstPersonHudController : MonoBehaviour
         ClearDispositionDecision(false);
         UnsubscribeFromSettings();
         SetPlayerControlsLocked(false);
+        SetSystemMenuPause(false);
     }
 
     public void HideOverlay()
@@ -1054,18 +1058,18 @@ public class HearthFirstPersonHudController : MonoBehaviour
         float t = 0f;
         while (t < fadeIn)
         {
-            t += Time.unscaledDeltaTime;
+            t += HearthGameClock.UnscaledDeltaTime;
             trustDeltaCanvasGroup.alpha = Mathf.Clamp01(t / fadeIn);
             yield return null;
         }
 
         trustDeltaCanvasGroup.alpha = 1f;
-        yield return new WaitForSecondsRealtime(hold);
+        yield return HearthGameClock.WaitRealtime(hold);
 
         t = 0f;
         while (t < fadeOut)
         {
-            t += Time.unscaledDeltaTime;
+            t += HearthGameClock.UnscaledDeltaTime;
             trustDeltaCanvasGroup.alpha = 1f - Mathf.Clamp01(t / fadeOut);
             yield return null;
         }
@@ -1628,6 +1632,48 @@ public class HearthFirstPersonHudController : MonoBehaviour
                pageId != HearthFirstPersonHudPageId.None &&
                pageId != HearthFirstPersonHudPageId.Slide01PersistentHud &&
                pageId != HearthFirstPersonHudPageId.Slide02TrustDelta;
+    }
+
+    // 2026-12-02: the Tab system menu (main menu, rounds, history, settings, exit confirm)
+    // pauses the game through HearthGameClock; story pages keep time running.
+    private static bool IsSystemMenuPage(HearthFirstPersonHudPageId pageId)
+    {
+        switch (pageId)
+        {
+            case HearthFirstPersonHudPageId.Slide03MainMenu:
+            case HearthFirstPersonHudPageId.Slide05TodayRounds:
+            case HearthFirstPersonHudPageId.Slide18HistoryEmpty:
+            case HearthFirstPersonHudPageId.Slide19HistoryOne:
+            case HearthFirstPersonHudPageId.Slide20HistoryTwo:
+            case HearthFirstPersonHudPageId.Slide21HistoryThree:
+            case HearthFirstPersonHudPageId.Slide22Settings:
+            case HearthFirstPersonHudPageId.Slide23SettingsFocus:
+            case HearthFirstPersonHudPageId.Slide24ExitConfirm:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private void SetSystemMenuPause(bool paused)
+    {
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        if (paused && audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+
+        // Menu clicks must stay audible while the listener is paused.
+        if (audioSource != null)
+        {
+            audioSource.ignoreListenerPause = true;
+        }
+
+        HearthGameClock.SetPaused(this, paused);
     }
 
     private void SetPlayerControlsLocked(bool locked)

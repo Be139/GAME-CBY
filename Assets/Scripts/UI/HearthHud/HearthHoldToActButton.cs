@@ -52,7 +52,8 @@ public class HearthHoldToActButton : MonoBehaviour, IPointerDownHandler, IPointe
 
     private void Update()
     {
-        bool keyboardHolding = allowKeyboardHold && Input.GetKey(holdKey);
+        bool keyboardHolding = allowKeyboardHold && Input.GetKey(holdKey) &&
+                               !HearthGameClock.BlocksGameplayInput;
         bool isHolding = keyboardHolding || (allowPointerHold && pointerHolding);
 
         if (completed)
@@ -62,7 +63,7 @@ public class HearthHoldToActButton : MonoBehaviour, IPointerDownHandler, IPointe
 
         if (isHolding)
         {
-            progress += Time.unscaledDeltaTime / Mathf.Max(0.1f, holdSeconds);
+            progress += HearthGameClock.UnscaledDeltaTime / Mathf.Max(0.1f, holdSeconds);
             if (progress >= 1f)
             {
                 progress = 1f;
@@ -71,7 +72,7 @@ public class HearthHoldToActButton : MonoBehaviour, IPointerDownHandler, IPointe
         }
         else
         {
-            progress = Mathf.MoveTowards(progress, 0f, Time.unscaledDeltaTime * 1.2f);
+            progress = Mathf.MoveTowards(progress, 0f, HearthGameClock.UnscaledDeltaTime * 1.2f);
         }
 
         RefreshProgress();

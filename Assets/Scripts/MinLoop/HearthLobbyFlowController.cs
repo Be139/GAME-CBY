@@ -44,6 +44,8 @@ public class HearthLobbyFlowController : MonoBehaviour
     [SerializeField] private MinLoopSubtitlePlayer subtitlePlayer;
     [SerializeField] private HearthScreenFader screenFader;
     [SerializeField] private HearthIntroCinematic introCinematic;
+    [Tooltip("Title screen shown before the intro (START / SETTINGS / QUIT GAME). Empty = start straight away.")]
+    [SerializeField] private HearthTitleScreenController titleScreen;
     [SerializeField] private HearthLobbyHudOverlay hudOverlay;
     [SerializeField] private HearthFirstPersonHudController humanHud;
     [SerializeField] private HearthLocationProbe locationProbe;
@@ -161,6 +163,12 @@ public class HearthLobbyFlowController : MonoBehaviour
         // stop the shared subtitle player. Let those resets finish first so
         // the lobby becomes the final startup owner of dialogue playback.
         yield return null;
+
+        // Title screen first; it returns after START with the screen black.
+        if (titleScreen != null && titleScreen.ShouldShow)
+        {
+            yield return titleScreen.Run();
+        }
 
         // Optional opening camera sequence. The screen fader set in Awake stays black underneath it,
         // so the opening below starts exactly as it does without the sequence.
@@ -361,7 +369,7 @@ public class HearthLobbyFlowController : MonoBehaviour
 
         if (activationLeadSeconds > 0f)
         {
-            yield return new WaitForSecondsRealtime(activationLeadSeconds);
+            yield return HearthGameClock.WaitRealtime(activationLeadSeconds);
         }
 
         yield return PlayDialogue(openingBriefingDialogue);
@@ -468,7 +476,7 @@ public class HearthLobbyFlowController : MonoBehaviour
             onAssignmentLoaded.Invoke();
         }
 
-        float earliestCloseTime = Time.unscaledTime +
+        float earliestCloseTime = HearthGameClock.UnscaledTime +
             Mathf.Max(0f, assignmentTerminalMinimumViewSeconds);
 
         // Keep the assignment page open while the briefing plays.  Space is
@@ -480,7 +488,7 @@ public class HearthLobbyFlowController : MonoBehaviour
             : null;
         yield return PlayDialogue(assignmentLoadedDialogue, terminalSurface);
 
-        while (Input.GetKey(KeyCode.Space) || Time.unscaledTime < earliestCloseTime)
+        while (Input.GetKey(KeyCode.Space) || HearthGameClock.UnscaledTime < earliestCloseTime)
         {
             yield return null;
         }

@@ -17,6 +17,8 @@ public static class HearthFinalVoiceBinder
     private const string ImportedVoiceFolder =
         "Assets/Audio/HEARTH/Dialogue/FinalVoiceCollection_2026-07-31";
     private const string ExcludedSequence = "Prologue_HEARTHCommercial";
+    private const string IntroCommercialAssetPath =
+        "Assets/Data/MinLoop/Dialogues/Prologue/Prologue_HEARTHCommercial.asset";
     private const string ExcludedPromoReferenceLine = "Lobby_OpeningBriefing_FieldUnit_002";
     private const int ExpectedManifestRows = 338;
     private const int ExpectedRuntimeRows = 330;
@@ -89,8 +91,9 @@ public static class HearthFinalVoiceBinder
         Debug.Log(
             "[HearthFinalVoiceBinder] Final voice binding passed: " + runtimeRows.Count +
             " distinct gameplay clips imported and bound across " + usageCount +
-            " runtime dialogue entries. The 7 commercial clips and the lobby line that refers to the omitted " +
-            "commercial were intentionally excluded. Subtitles remain sourced from the final game script; " +
+            " runtime dialogue entries. The 7 commercial clips are left to the intro cinematic (bound by hand in " +
+            "Prologue_HEARTHCommercial) and the lobby line that refers to the commercial stays excluded. " +
+            "Subtitles remain sourced from the final game script; " +
             "voice manifest wording must match before a clip is bound.");
     }
 
@@ -327,9 +330,10 @@ public static class HearthFinalVoiceBinder
             }
         }
 
+        HashSet<string> introClipIds = CollectIntroCommercialClipIds();
         foreach (string importedId in importedIds)
         {
-            if (!rowsById.ContainsKey(importedId))
+            if (!rowsById.ContainsKey(importedId) && !introClipIds.Contains(importedId))
             {
                 issues.Add("Unexpected or excluded MP3 exists in the runtime import folder: " + importedId + ".mp3");
             }
@@ -465,6 +469,29 @@ public static class HearthFinalVoiceBinder
         }
 
         return result;
+    }
+
+    // Since 2026-11-15 the intro cinematic plays the 7 commercial lines from the Prologue asset. Their MP3s
+    // sit in the import folder but are bound by hand there, outside the final-script binding, so an MP3 the
+    // Prologue asset references is expected; any other MP3 without a runtime manifest row is still reported.
+    private static HashSet<string> CollectIntroCommercialClipIds()
+    {
+        HashSet<string> ids = new HashSet<string>(StringComparer.Ordinal);
+        HearthDialogueSequence intro = AssetDatabase.LoadAssetAtPath<HearthDialogueSequence>(IntroCommercialAssetPath);
+        if (intro == null || intro.Lines == null)
+        {
+            return ids;
+        }
+
+        foreach (MinLoopSubtitleLine line in intro.Lines)
+        {
+            if (line != null && line.voiceClip != null)
+            {
+                ids.Add(Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(line.voiceClip)));
+            }
+        }
+
+        return ids;
     }
 
     private static bool IsRuntimeRow(VoiceManifestLine row)

@@ -265,7 +265,7 @@ public class HearthCompanionTriggerCardView : MonoBehaviour
 
         while (elapsed < duration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             canvasGroup.alpha = Mathf.Lerp(start, targetAlpha, Mathf.Clamp01(elapsed / duration));
             yield return null;
         }
@@ -277,7 +277,7 @@ public class HearthCompanionTriggerCardView : MonoBehaviour
     {
         if (useUnscaledTime)
         {
-            yield return new WaitForSecondsRealtime(seconds);
+            yield return HearthGameClock.WaitRealtime(seconds);
         }
         else
         {

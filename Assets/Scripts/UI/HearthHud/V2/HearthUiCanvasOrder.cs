@@ -7,7 +7,7 @@ public enum HearthUiCanvasBand
     PhotoArchive = 80, HumanHud = 100, CompanionHud = 6200, Replay02Blackout = 7000,
     LobbyNarrative = 7200, Inspection = 7700, Replay03Blackout = 8000, Tutorial = 8200,
     IntroCinematic = 8400, Dialogue = 8500, Shutdown = 8800, FinaleBlackout = 9000, Epilogue = 9100, EndCard = 9200,
-    LobbyBlackout = 20000, ViewTransition = 32767
+    LobbyBlackout = 20000, ViewTransition = 30000, SystemMenu = 32000
 }
 
 [ExecuteAlways, RequireComponent(typeof(Canvas)), DisallowMultipleComponent]

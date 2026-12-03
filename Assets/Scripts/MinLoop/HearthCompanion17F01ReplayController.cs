@@ -43,11 +43,6 @@ public class HearthCompanion17F01ReplayController : MonoBehaviour
     [SerializeField] private float promptRefreshSeconds = 0.05f;
     [SerializeField] private float promptDelayAfterBedroomPrelude = 1.5f;
 
-    [Header("Movement")]
-    [SerializeField] private float autoMoveSpeed = 1.15f;
-    [SerializeField] private float autoRotateSpeed = 360f;
-    [SerializeField] private float anchorSnapDistance = 0.03f;
-
     [Header("HUD Scene Ids")]
     [SerializeField] private string bedroomSceneId = "17F01_01";
     [SerializeField] private string bedsideSceneId = "17F01_02";
@@ -144,9 +139,6 @@ public class HearthCompanion17F01ReplayController : MonoBehaviour
     {
         promptRefreshSeconds = Mathf.Max(0.01f, promptRefreshSeconds);
         promptDelayAfterBedroomPrelude = Mathf.Max(0f, promptDelayAfterBedroomPrelude);
-        autoMoveSpeed = Mathf.Max(0.05f, autoMoveSpeed);
-        autoRotateSpeed = Mathf.Max(1f, autoRotateSpeed);
-        anchorSnapDistance = Mathf.Max(0.001f, anchorSnapDistance);
         bedroomPreludeDelay = Mathf.Max(0f, bedroomPreludeDelay);
         waitAfterSoothingLines = Mathf.Max(0f, waitAfterSoothingLines);
         waitBeforeLivingRoomLines = Mathf.Max(0f, waitBeforeLivingRoomLines);
@@ -481,23 +473,6 @@ public class HearthCompanion17F01ReplayController : MonoBehaviour
         activeRoutine = null;
     }
 
-    private IEnumerator MoveRobotTo(Transform target)
-    {
-        if (robotRoot == null || target == null)
-        {
-            yield break;
-        }
-
-        while ((robotRoot.position - target.position).sqrMagnitude > anchorSnapDistance * anchorSnapDistance)
-        {
-            float step = autoMoveSpeed * Time.deltaTime;
-            robotRoot.position = Vector3.MoveTowards(robotRoot.position, target.position, step);
-            RotateRobotToward(target.rotation);
-            ClearRobotVelocity();
-            yield return null;
-        }
-    }
-
     private void RefreshApproachPrompt()
     {
         bool canInteract = approachBoyInteractable != null &&
@@ -661,16 +636,6 @@ public class HearthCompanion17F01ReplayController : MonoBehaviour
         if (angle > 180f) angle -= 360f;
         if (angle < -180f) angle += 360f;
         return angle;
-    }
-
-    private void RotateRobotToward(Quaternion targetRotation)
-    {
-        if (robotRoot == null)
-        {
-            return;
-        }
-
-        robotRoot.rotation = Quaternion.RotateTowards(robotRoot.rotation, targetRotation, autoRotateSpeed * Time.deltaTime);
     }
 
     private void SetRobotControl(bool allowMove, bool allowLook, bool allowInteraction)

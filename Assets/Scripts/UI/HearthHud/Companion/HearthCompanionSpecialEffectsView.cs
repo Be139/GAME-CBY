@@ -150,7 +150,7 @@ public class HearthCompanionSpecialEffectsView : MonoBehaviour
 
         while (elapsed < duration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
             float flicker = Mathf.PingPong(elapsed * 18f, 1f);
             SetOverlayAlpha(Mathf.Lerp(0.08f, 0.92f, t) + flicker * 0.08f);
@@ -280,7 +280,7 @@ public class HearthCompanionSpecialEffectsView : MonoBehaviour
 
         while (elapsed < duration)
         {
-            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             SetOverlayAlpha(Mathf.Lerp(start, targetAlpha, Mathf.Clamp01(elapsed / duration)));
             yield return null;
         }

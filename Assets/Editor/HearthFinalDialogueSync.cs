@@ -14,6 +14,9 @@ public static class HearthFinalDialogueSync
     private const string FinalScriptFileName = "HEARTH_Full_Game_Script_No_Audio_Tags_Native_English.md";
     private const string SupplementalFolder = "Assets/Data/MinLoop/Dialogues/FinalScriptSupplemental";
     private const string SubtitleStylePath = "Assets/Data/MinLoop/UI/Hearth_SubtitleStyle.asset";
+    private const string ThemeProfilePath = "Assets/UI/HEARTH/V2/Profiles/Hearth_UiV2Theme.asset";
+    // Visible body lines of the standard dialogue box (MinLoopSubtitlePlayer); longer lines are paged.
+    private const int RuntimePageLines = 3;
     private const string MarkerPrefix = "<!-- HEARTH:SEQUENCES ";
     private const string VoiceMarkerPrefix = "<!-- HEARTH:VOICE ";
     private const string TimeCardMarkerPrefix = "<!-- HEARTH:TIME_CARD ";
@@ -122,6 +125,21 @@ public static class HearthFinalDialogueSync
             rect.sizeDelta = new Vector2(widthPixels, heightPixels);
 
             text = root.GetComponent<TextMeshProUGUI>();
+            // Measure with the font the game draws dialogue bodies in (theme Dialogue Font), not TMP's default.
+            HearthUiThemeProfile theme = AssetDatabase.LoadAssetAtPath<HearthUiThemeProfile>(ThemeProfilePath);
+            if (theme == null)
+            {
+                string[] themeGuids = AssetDatabase.FindAssets("t:HearthUiThemeProfile");
+                theme = themeGuids.Length > 0
+                    ? AssetDatabase.LoadAssetAtPath<HearthUiThemeProfile>(AssetDatabase.GUIDToAssetPath(themeGuids[0]))
+                    : null;
+            }
+
+            if (theme != null && theme.DialogueFontAsset != null)
+            {
+                text.font = theme.DialogueFontAsset;
+            }
+
             text.fontSize = Mathf.Max(1f, layout.bodyFontSize);
             text.fontSizeMax = text.fontSize;
             text.fontSizeMin = Mathf.Min(layout.bodyMinimumFontSize, text.fontSize);
@@ -355,17 +373,22 @@ public static class HearthFinalDialogueSync
             return;
         }
 
+        // Two lines stay the authoring target. The game shows a longer line as pages of up to
+        // RuntimePageLines lines, breaking after sentences (MinLoopSubtitlePlayer.BuildPages), so a line
+        // over two lines is reported for information only. It fails only when one sentence alone is longer
+        // than a page, because the game would then have to break that sentence between words.
         List<string> issues = new List<string>();
+        List<string> paged = new List<string>();
         using (SubtitleLineMeasurer measurer = new SubtitleLineMeasurer())
         {
             foreach (DialogueLine line in script.AllLines)
             {
-                if (!measurer.FitsTwoLines(line.Text))
-                {
-                    issues.Add(
-                        "Final script source line " + line.SourceLine + " (" + line.Speaker + ") uses " +
-                        measurer.GetLineCount(line.Text) + " rendered lines.");
-                }
+                CheckSubtitleFit(
+                    measurer,
+                    line.Text,
+                    "Final script source line " + line.SourceLine + " (" + line.Speaker + ")",
+                    issues,
+                    paged);
             }
 
             string[] assetGuids = AssetDatabase.FindAssets("t:HearthDialogueSequence");
@@ -381,24 +404,58 @@ public static class HearthFinalDialogueSync
                 for (int lineIndex = 0; lineIndex < sequence.Lines.Count; lineIndex++)
                 {
                     MinLoopSubtitleLine line = sequence.Lines[lineIndex];
-                    if (line != null && !measurer.FitsTwoLines(line.text))
+                    if (line != null)
                     {
-                        issues.Add(
-                            path + " line " + lineIndex + " uses " + measurer.GetLineCount(line.text) +
-                            " rendered lines: " + line.text);
+                        CheckSubtitleFit(measurer, line.text, path + " line " + lineIndex, issues, paged);
                     }
                 }
             }
         }
 
+        if (paged.Count > 0)
+        {
+            Debug.Log(
+                "[HearthFinalDialogueSync] " + paged.Count + " subtitle line(s) run past two lines and are shown " +
+                "whole or as pages broken after sentences (no action needed):\n- " + string.Join("\n- ", paged));
+        }
+
         if (issues.Count == 0)
         {
-            Debug.Log("[HearthFinalDialogueSync] Two-line validation passed for the final script and every HearthDialogueSequence asset.");
+            Debug.Log(
+                "[HearthFinalDialogueSync] Subtitle layout validation passed: every sentence of the final script and " +
+                "every HearthDialogueSequence asset fits one " + RuntimePageLines + "-line dialogue page.");
         }
         else
         {
-            Debug.LogError("[HearthFinalDialogueSync] Two-line validation failed:\n- " + string.Join("\n- ", issues));
+            Debug.LogError("[HearthFinalDialogueSync] Subtitle layout validation failed:\n- " + string.Join("\n- ", issues));
         }
+    }
+
+    private static void CheckSubtitleFit(
+        SubtitleLineMeasurer measurer,
+        string text,
+        string label,
+        List<string> issues,
+        List<string> paged)
+    {
+        if (string.IsNullOrWhiteSpace(text) || measurer.FitsTwoLines(text))
+        {
+            return;
+        }
+
+        foreach (string sentence in MinLoopSubtitlePlayer.SplitSentences(text))
+        {
+            int sentenceLines = measurer.GetLineCount(sentence);
+            if (sentenceLines > RuntimePageLines)
+            {
+                issues.Add(
+                    label + " has a sentence of " + sentenceLines + " lines, longer than a " + RuntimePageLines +
+                    "-line page, so the game would break it between words: " + sentence);
+            }
+        }
+
+        int pageCount = MinLoopSubtitlePlayer.BuildPages(text, RuntimePageLines, measurer.GetLineCount).Count;
+        paged.Add(label + ": " + measurer.GetLineCount(text) + " lines, " + pageCount + (pageCount == 1 ? " page" : " pages"));
     }
 
     public static bool SyncAllFromFinalScript(bool logSummary)

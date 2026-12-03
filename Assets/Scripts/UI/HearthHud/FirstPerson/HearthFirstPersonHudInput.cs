@@ -76,6 +76,12 @@ public class HearthFirstPersonHudInput : MonoBehaviour
             return;
         }
 
+        // The Tab system menu pauses the game itself; any other pause (the Esc pause menu) blocks HUD keys.
+        if (HearthGameClock.BlocksInputFor(controller))
+        {
+            return;
+        }
+
         bool dispositionDecision =
             controller.IsDispositionDecisionActive;
         if (HearthTvTerminalController.AnyTerminalOpen &&

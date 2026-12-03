@@ -70,6 +70,12 @@ public class Hearth17F03InspectionPanel : MonoBehaviour
     public event Action<MinLoopDispositionChoice> ChoiceSubmitted;
 
     public bool IsOpen { get; private set; }
+
+    // Escape closes the panel during the recall view; the pause menu leaves Esc alone then.
+    public bool UsesEscape
+    {
+        get { return IsOpen && presentationPhase == PresentationPhase.Recall; }
+    }
     public bool RecallQueued { get { return recallQueued; } }
     public bool ChoiceInputEnabled { get { return choiceInputEnabled; } }
     public bool IsDispositionChoiceOpen
@@ -100,7 +106,7 @@ public class Hearth17F03InspectionPanel : MonoBehaviour
 
     private void Update()
     {
-        if (!IsOpen)
+        if (!IsOpen || HearthGameClock.BlocksGameplayInput)
         {
             return;
         }

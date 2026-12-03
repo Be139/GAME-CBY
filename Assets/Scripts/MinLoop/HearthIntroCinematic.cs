@@ -179,8 +179,8 @@ public sealed class HearthIntroCinematic : MonoBehaviour
                 SetLetterbox(bars);
                 if (skipHintText != null) skipHintText.alpha = skipKey != KeyCode.None && elapsedTotal < skipHintSeconds ? 0.6f : 0f;
                 yield return null;
-                t += Time.unscaledDeltaTime;
-                elapsedTotal += Time.unscaledDeltaTime;
+                t += HearthGameClock.UnscaledDeltaTime;
+                elapsedTotal += HearthGameClock.UnscaledDeltaTime;
             }
         }
 
@@ -190,7 +190,7 @@ public sealed class HearthIntroCinematic : MonoBehaviour
         float start = blackFade != null ? blackFade.alpha : 1f;
         if (start < 0.99f)
         {
-            for (float t = 0f; t < 0.5f; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < 0.5f; t += HearthGameClock.UnscaledDeltaTime)
             {
                 SetBlack(Mathf.Lerp(start, 1f, t / 0.5f));
                 yield return null;
@@ -200,14 +200,14 @@ public sealed class HearthIntroCinematic : MonoBehaviour
         SetBlack(1f);
         SetCaption(null, null);
         StopNarration();
-        if (endBlackHoldSeconds > 0f) yield return new WaitForSecondsRealtime(endBlackHoldSeconds);
+        if (endBlackHoldSeconds > 0f) yield return HearthGameClock.WaitRealtime(endBlackHoldSeconds);
         Finish();
     }
 
     private IEnumerator NarrationRoutine()
     {
         narrationRunning = true;
-        if (narrationLeadSeconds > 0f) yield return new WaitForSecondsRealtime(narrationLeadSeconds);
+        if (narrationLeadSeconds > 0f) yield return HearthGameClock.WaitRealtime(narrationLeadSeconds);
         yield return narrationPlayer.PlaySequenceAsset(narration);
         narrationRunning = false;
         narrationRoutine = null;

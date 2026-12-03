@@ -178,16 +178,16 @@ public class HearthTerminalCameraTransition : MonoBehaviour
         float duration)
     {
         float elapsed = 0f;
-        float realtimeStarted = Time.realtimeSinceStartup;
+        float realtimeStarted = HearthGameClock.UnscaledTime;
         float lastRealtime = realtimeStarted;
 
         while (elapsed < duration)
         {
-            float nowRealtime = Time.realtimeSinceStartup;
+            float nowRealtime = HearthGameClock.UnscaledTime;
             float realtimeDelta = Mathf.Max(0f, nowRealtime - lastRealtime);
             lastRealtime = nowRealtime;
 
-            float delta = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            float delta = useUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             if (delta <= 0f || float.IsNaN(delta) || float.IsInfinity(delta))
             {
                 delta = realtimeDelta;

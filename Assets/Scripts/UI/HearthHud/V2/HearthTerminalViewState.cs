@@ -41,6 +41,10 @@ public sealed class HearthTerminalViewState : ISerializationCallbackReceiver
     [SerializeField] private string lockedMessage = DefaultLockedMessage;
     [SerializeField] private bool canExit = true;
 
+    // A short runtime notice for the status slot that does not lock the primary action
+    // (HearthTvTerminalController.SetStatusMessage). Not saved.
+    [NonSerialized] private string statusOverride;
+
     public bool Visible { get { return visible; } }
     public string TerminalId { get { return terminalId ?? string.Empty; } }
     public int PageIndex { get { return pageIndex; } }
@@ -77,6 +81,11 @@ public sealed class HearthTerminalViewState : ISerializationCallbackReceiver
     {
         get
         {
+            if (!string.IsNullOrWhiteSpace(statusOverride))
+            {
+                return statusOverride;
+            }
+
             if (!primaryActionLocked)
             {
                 return string.Empty;
@@ -127,6 +136,11 @@ public sealed class HearthTerminalViewState : ISerializationCallbackReceiver
     public void SetCanExit(bool value)
     {
         canExit = value;
+    }
+
+    public void SetStatusOverride(string message)
+    {
+        statusOverride = message ?? string.Empty;
     }
 
     public void OnBeforeSerialize()

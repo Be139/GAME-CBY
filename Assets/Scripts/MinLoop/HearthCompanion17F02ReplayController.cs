@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -65,6 +66,11 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
     [SerializeField] private float bedroomPromptDelayAfterConfideSeconds = 1.5f;
     [SerializeField] private float waitAfterConfideSeconds = 0.5f;
     [SerializeField] private float wifeExitLockedSeconds = 3f;
+    [Tooltip("Cut to the dining scene through black, so the robot never sees Claire vanish outside the door or the diners appear at the table.")]
+    [SerializeField] private bool fadeIntoDiningObservation = true;
+    [SerializeField] private float diningFadeOutSeconds = 0.45f;
+    [SerializeField] private float diningBlackHoldSeconds = 0.25f;
+    [SerializeField] private float diningFadeInSeconds = 0.45f;
     [SerializeField] private float waitBeforeDiningDialogueSeconds = 0.6f;
     [SerializeField] private float postDiningSilenceSeconds = 2f;
     [SerializeField] private float livingRoomFadeOutSeconds = 0.45f;
@@ -97,11 +103,8 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
     [SerializeField] private Transform[] wifeExitPathPoints;
     [SerializeField] private Transform wifeDoorPauseAnchor;
     [SerializeField] private Transform wifeExitOutsideAnchor;
-    [SerializeField] private float wifeWalkSpeed = 1.15f;
-    [SerializeField] private float wifeRotateSpeed = 360f;
-    [SerializeField] private float wifeAnchorSnapDistance = 0.03f;
-    [SerializeField] private float wifeMoveNoProgressSeconds = 1.25f;
-    [SerializeField] private float wifeMoveProgressEpsilon = 0.002f;
+    [Tooltip("Walking (speed, acceleration, turning, walk-cycle cadence) lives on this component on the wife's move root. Found on the move root when empty.")]
+    [SerializeField] private HearthActorWalker bedroomWifeWalker;
     [SerializeField] private float wifeDoorPauseSeconds = 0.45f;
     [SerializeField] private float waitAfterDoorOpenSeconds = 0.55f;
     [SerializeField] private bool hideBedroomWifeAfterExit;
@@ -232,11 +235,9 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         waitBeforeForcedShutdownSeconds = Mathf.Max(0f, waitBeforeForcedShutdownSeconds);
         shutdownEffectSeconds = Mathf.Max(0f, shutdownEffectSeconds);
         waitBeforeReturnSeconds = Mathf.Max(0f, waitBeforeReturnSeconds);
-        wifeWalkSpeed = Mathf.Max(0.01f, wifeWalkSpeed);
-        wifeRotateSpeed = Mathf.Max(1f, wifeRotateSpeed);
-        wifeAnchorSnapDistance = Mathf.Max(0.001f, wifeAnchorSnapDistance);
-        wifeMoveNoProgressSeconds = Mathf.Max(0.1f, wifeMoveNoProgressSeconds);
-        wifeMoveProgressEpsilon = Mathf.Max(0.0001f, wifeMoveProgressEpsilon);
+        diningFadeOutSeconds = Mathf.Max(0f, diningFadeOutSeconds);
+        diningBlackHoldSeconds = Mathf.Max(0f, diningBlackHoldSeconds);
+        diningFadeInSeconds = Mathf.Max(0f, diningFadeInSeconds);
         wifeDoorPauseSeconds = Mathf.Max(0f, wifeDoorPauseSeconds);
         waitAfterDoorOpenSeconds = Mathf.Max(0f, waitAfterDoorOpenSeconds);
         doorOpenDelayAfterAnimationStartSeconds = Mathf.Max(0f, doorOpenDelayAfterAnimationStartSeconds);
@@ -443,12 +444,30 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
 
         onWifeExitFinished.Invoke();
 
+        // The bedroom Claire and the seated diners are different actors in the same sight line
+        // (the exit point is between the bedroom door and the table), so the swap happens in black.
+        if (fadeIntoDiningObservation)
+        {
+            SetRobotControl(false, false, false);
+            yield return FadeBlackTo(1f, diningFadeOutSeconds);
+        }
+
         currentStep = ReplayStep.DiningObservation;
         onDiningObservationStarted.Invoke();
         PlayStorySfx(diningFoleyCueId);
         SetStageActors(false, true, false);
         PlayActorLoopOrPose(diningWifeAnimation, diningWifeAnimationId, diningWifePose, diningSittingPoseId);
         PlayActorLoopOrPose(diningHusbandAnimation, diningHusbandAnimationId, diningHusbandPose, diningSittingPoseId);
+        if (fadeIntoDiningObservation)
+        {
+            if (diningBlackHoldSeconds > 0f)
+            {
+                yield return WaitForReplaySeconds(diningBlackHoldSeconds);
+            }
+
+            yield return FadeBlackTo(0f, diningFadeInSeconds);
+        }
+
         ShowHudScene(diningObservationSceneId, false);
         SetRobotControl(true, true, false);
 
@@ -591,7 +610,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
 
     private float GetReplayDeltaTime()
     {
-        return useUnscaledReplayTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        return useUnscaledReplayTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
     }
 
     private void ShowHudScene(string sceneId, bool showHoldPrompt)
@@ -699,21 +718,24 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
         StartStorySfxLoop(wifeWalkCueId);
 
+        // One continuous walk to the door (speeds up, rounds the corners, slows into the door point).
         bool hasExplicitSimpleRoute = HasPathPoints(wifeBeforeDoorPathPoints) || HasPathPoints(wifeAfterDoorPathPoints);
+        List<Transform> toDoor = new List<Transform>();
         if (hasExplicitSimpleRoute)
         {
-            yield return MoveActorAlongPath(moveRoot, wifeBeforeDoorPathPoints);
+            AddRoutePoints(toDoor, wifeBeforeDoorPathPoints, 0, GetPathLength(wifeBeforeDoorPathPoints));
         }
         else
         {
-            int fallbackSplitIndex = ResolveDefaultSimpleRouteSplitIndex();
-            yield return MoveActorAlongPath(moveRoot, wifeExitPathPoints, 0, fallbackSplitIndex);
+            AddRoutePoints(toDoor, wifeExitPathPoints, 0, ResolveDefaultSimpleRouteSplitIndex());
         }
 
         if (moveToDoorPauseBeforeOpening)
         {
-            yield return MoveActorToAnchor(moveRoot, wifeDoorPauseAnchor);
+            toDoor.Add(wifeDoorPauseAnchor);
         }
+
+        yield return WalkWife(moveRoot, toDoor);
 
         StopWifeWalking();
         StopStorySfx(wifeWalkCueId);
@@ -733,17 +755,18 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
         StartStorySfxLoop(wifeWalkCueId);
 
+        List<Transform> outOfRoom = new List<Transform>();
         if (hasExplicitSimpleRoute)
         {
-            yield return MoveActorAlongPath(moveRoot, wifeAfterDoorPathPoints);
+            AddRoutePoints(outOfRoom, wifeAfterDoorPathPoints, 0, GetPathLength(wifeAfterDoorPathPoints));
         }
         else
         {
-            int fallbackSplitIndex = ResolveDefaultSimpleRouteSplitIndex();
-            yield return MoveActorAlongPath(moveRoot, wifeExitPathPoints, fallbackSplitIndex, GetPathLength(wifeExitPathPoints));
+            AddRoutePoints(outOfRoom, wifeExitPathPoints, ResolveDefaultSimpleRouteSplitIndex(), GetPathLength(wifeExitPathPoints));
         }
 
-        yield return MoveActorToAnchor(moveRoot, wifeExitOutsideAnchor);
+        outOfRoom.Add(wifeExitOutsideAnchor);
+        yield return WalkWife(moveRoot, outOfRoom);
         StopStorySfx(wifeWalkCueId);
         FinalizeWifeAtExit(moveRoot);
     }
@@ -756,8 +779,10 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         StartStorySfxLoop(wifeWalkCueId);
 
         int splitIndex = ResolveDoorOpenPathSplitIndex();
-        yield return MoveActorAlongPath(moveRoot, wifeExitPathPoints, 0, splitIndex);
-        yield return MoveActorToAnchor(moveRoot, wifeDoorPauseAnchor);
+        List<Transform> toDoor = new List<Transform>();
+        AddRoutePoints(toDoor, wifeExitPathPoints, 0, splitIndex);
+        toDoor.Add(wifeDoorPauseAnchor);
+        yield return WalkWife(moveRoot, toDoor);
         StopWifeWalking();
         StopStorySfx(wifeWalkCueId);
 
@@ -775,8 +800,10 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
 
         PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
         StartStorySfxLoop(wifeWalkCueId);
-        yield return MoveActorAlongPath(moveRoot, wifeExitPathPoints, splitIndex, GetPathLength(wifeExitPathPoints));
-        yield return MoveActorToAnchor(moveRoot, wifeExitOutsideAnchor);
+        List<Transform> outOfRoom = new List<Transform>();
+        AddRoutePoints(outOfRoom, wifeExitPathPoints, splitIndex, GetPathLength(wifeExitPathPoints));
+        outOfRoom.Add(wifeExitOutsideAnchor);
+        yield return WalkWife(moveRoot, outOfRoom);
         StopStorySfx(wifeWalkCueId);
         FinalizeWifeAtExit(moveRoot);
     }
@@ -960,16 +987,11 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         return bedroomWifeMoveRoot;
     }
 
-    private IEnumerator MoveActorAlongPath(Transform actor, Transform[] path)
+    private static void AddRoutePoints(List<Transform> route, Transform[] path, int startIndex, int endIndex)
     {
-        yield return MoveActorAlongPath(actor, path, 0, GetPathLength(path));
-    }
-
-    private IEnumerator MoveActorAlongPath(Transform actor, Transform[] path, int startIndex, int endIndex)
-    {
-        if (actor == null || path == null)
+        if (path == null)
         {
-            yield break;
+            return;
         }
 
         int clampedStart = Mathf.Clamp(startIndex, 0, path.Length);
@@ -978,9 +1000,40 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         {
             if (path[i] != null)
             {
-                yield return MoveActorToAnchor(actor, path[i]);
+                route.Add(path[i]);
             }
         }
+    }
+
+    // Walks the wife's move root through the route with the shared HearthActorWalker.
+    private IEnumerator WalkWife(Transform moveRoot, List<Transform> route)
+    {
+        if (moveRoot == null || route == null || route.Count == 0)
+        {
+            yield break;
+        }
+
+        HearthActorWalker walker = ResolveWifeWalker(moveRoot);
+        yield return walker.WalkPath(route, GetReplayDeltaTime);
+    }
+
+    private HearthActorWalker ResolveWifeWalker(Transform moveRoot)
+    {
+        if (bedroomWifeWalker != null && bedroomWifeWalker.transform == moveRoot)
+        {
+            return bedroomWifeWalker;
+        }
+
+        bedroomWifeWalker = moveRoot.GetComponent<HearthActorWalker>();
+        if (bedroomWifeWalker == null)
+        {
+            // Scene not set up yet: walk with the old cruise speed and no cadence matching.
+            Debug.LogWarning("[HearthCompanion17F02ReplayController] No HearthActorWalker on " + moveRoot.name + "; adding one with default settings.", this);
+            bedroomWifeWalker = moveRoot.gameObject.AddComponent<HearthActorWalker>();
+            bedroomWifeWalker.Configure(1.15f, 220f, bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
+        }
+
+        return bedroomWifeWalker;
     }
 
     private int ResolveDoorOpenPathSplitIndex()
@@ -1036,57 +1089,6 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         }
 
         return false;
-    }
-
-    private IEnumerator MoveActorToAnchor(Transform actor, Transform anchor)
-    {
-        if (actor == null || anchor == null)
-        {
-            yield break;
-        }
-
-        float lastDistance = Vector3.Distance(actor.position, anchor.position);
-        float noProgressSeconds = 0f;
-        while ((actor.position - anchor.position).sqrMagnitude > wifeAnchorSnapDistance * wifeAnchorSnapDistance)
-        {
-            float step = wifeWalkSpeed * GetReplayDeltaTime();
-            actor.position = Vector3.MoveTowards(actor.position, anchor.position, step);
-            RotateActorToward(actor, anchor.rotation);
-
-            float currentDistance = Vector3.Distance(actor.position, anchor.position);
-            if (lastDistance - currentDistance > wifeMoveProgressEpsilon)
-            {
-                noProgressSeconds = 0f;
-                lastDistance = currentDistance;
-            }
-            else
-            {
-                noProgressSeconds += GetReplayDeltaTime();
-                if (noProgressSeconds >= wifeMoveNoProgressSeconds)
-                {
-                    Debug.LogWarning(
-                        "[HearthCompanion17F02ReplayController] Wife move made no progress toward " +
-                        anchor.name + ". Snapping to the anchor so the 17F02 replay can continue.",
-                        this);
-                    actor.SetPositionAndRotation(anchor.position, anchor.rotation);
-                    yield break;
-                }
-            }
-
-            yield return null;
-        }
-
-        actor.SetPositionAndRotation(anchor.position, anchor.rotation);
-    }
-
-    private void RotateActorToward(Transform actor, Quaternion targetRotation)
-    {
-        if (actor == null)
-        {
-            return;
-        }
-
-        actor.rotation = Quaternion.RotateTowards(actor.rotation, targetRotation, wifeRotateSpeed * GetReplayDeltaTime());
     }
 
     private static void SetActiveIfDistinct(GameObject target, bool active, params GameObject[] possiblyShared)
@@ -1428,7 +1430,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < seconds)
         {
-            elapsed += blackoutUsesUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+            elapsed += blackoutUsesUnscaledTime ? HearthGameClock.UnscaledDeltaTime : Time.deltaTime;
             SetBlackoutAlpha(Mathf.Lerp(start, targetAlpha, Mathf.Clamp01(elapsed / seconds)));
             yield return null;
         }

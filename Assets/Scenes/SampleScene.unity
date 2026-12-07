@@ -3465,13 +3465,13 @@ MonoBehaviour:
     height: 244
   formalLeftSpeakerRect:
     serializedVersion: 2
-    x: 480
+    x: 486
     y: 622
     width: 340
     height: 48
   formalRightSpeakerRect:
     serializedVersion: 2
-    x: 1100
+    x: 1094
     y: 622
     width: 340
     height: 48
@@ -5669,6 +5669,7 @@ Transform:
   - {fileID: 1717692982}
   - {fileID: 802223734}
   - {fileID: 1487480863}
+  - {fileID: 702737958}
   m_Father: {fileID: 474175455}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &29638138
@@ -16454,13 +16455,13 @@ MonoBehaviour:
     height: 244
   formalLeftSpeakerRect:
     serializedVersion: 2
-    x: 480
+    x: 486
     y: 622
     width: 340
     height: 48
   formalRightSpeakerRect:
     serializedVersion: 2
-    x: 1100
+    x: 1094
     y: 622
     width: 340
     height: 48
@@ -23005,6 +23006,59 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 151199063}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &151945828
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 151945829}
+  - component: {fileID: 151945830}
+  m_Layer: 0
+  m_Name: Block_VestibuleSouthWall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &151945829
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 151945828}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.70710695, z: -0, w: 0.7071067}
+  m_LocalPosition: {x: -7.8749356, y: 2.2, z: 4.549993}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 702737958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &151945830
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 151945828}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3, y: 4.2, z: 13.650076}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &152171790
 GameObject:
   m_ObjectHideFlags: 0
@@ -24891,6 +24945,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 170267108}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &170679726
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 170679727}
+  - component: {fileID: 170679728}
+  m_Layer: 0
+  m_Name: Block_LoungePartition
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &170679727
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 170679726}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.99999475, z: -0, w: 0.0032451015}
+  m_LocalPosition: {x: 8.170183, y: 2.2, z: 21.694939}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 702737958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &170679728
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 170679726}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3, y: 4.2, z: 9.330184}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &170743734
 GameObject:
   m_ObjectHideFlags: 0
@@ -31163,8 +31270,8 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 218705903}
   m_Mesh: {fileID: 4300000, guid: 615365f33dda0ca4990962a5164964ec, type: 2}
---- !u!65 &218705907
-BoxCollider:
+--- !u!64 &218705907
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -31181,9 +31288,10 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 42.29916, y: 18.75, z: 35.593372}
-  m_Center: {x: 0.0577698, y: 9.33987, z: 14.058635}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 615365f33dda0ca4990962a5164964ec, type: 2}
 --- !u!1 &219099113
 GameObject:
   m_ObjectHideFlags: 0
@@ -35495,6 +35603,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1674792742}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2fdd2566e193dec489c75b5800dde56e,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1674792743}
     - targetCorrespondingSourceObject: {fileID: -6838015134121330881, guid: 2fdd2566e193dec489c75b5800dde56e,
         type: 3}
       insertIndex: -1
@@ -41876,6 +41988,7 @@ MonoBehaviour:
   motherGazeInteractable: {fileID: 1540072706}
   daughterDoor: {fileID: 1188177289}
   daughterWalker: {fileID: 1869312529}
+  daughterFootsteps: {fileID: 1869312530}
   terminalEntrySequence: {fileID: 11400000, guid: 0d9c0030bdffda043b1e57d86a635bd5,
     type: 2}
   humanParentSequence: {fileID: 11400000, guid: dfcf2bf269c85ab459bdcd35d4861c54,
@@ -45145,17 +45258,17 @@ PrefabInstance:
     - target: {fileID: 7156330664774647248, guid: bcc8c8f342f71a7439ac0579aa86f030,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2309.939
+      value: -2309.719
       objectReference: {fileID: 0}
     - target: {fileID: 7156330664774647248, guid: bcc8c8f342f71a7439ac0579aa86f030,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 111.6856
+      value: 111.686
       objectReference: {fileID: 0}
     - target: {fileID: 7156330664774647248, guid: bcc8c8f342f71a7439ac0579aa86f030,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 585.325
+      value: 585.038
       objectReference: {fileID: 0}
     - target: {fileID: 7156330664774647248, guid: bcc8c8f342f71a7439ac0579aa86f030,
         type: 3}
@@ -83550,6 +83663,59 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 552984492}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &553304962
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 553304963}
+  - component: {fileID: 553304964}
+  m_Layer: 0
+  m_Name: Block_LoungeWestGlass
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &553304963
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553304962}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.00096668303, z: -0, w: 0.9999995}
+  m_LocalPosition: {x: -1.1501418, y: 2.2, z: 21.185068}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 702737958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &553304964
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553304962}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3, y: 4.2, z: 10.530083}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &553322600
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -98666,7 +98832,7 @@ Transform:
   m_GameObject: {fileID: 653481148}
   serializedVersion: 2
   m_LocalRotation: {x: -0.0037954405, y: 0.7055853, z: -0.0038334052, w: -0.7086046}
-  m_LocalPosition: {x: 1.3057113, y: -0.41897026, z: 0.39694154}
+  m_LocalPosition: {x: 1.3041098, y: -0.41899377, z: -0.010100271}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -99053,7 +99219,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.012, g: 0.035, b: 0.052, a: 0.34}
+  m_Color: {r: 0.035, g: 0.055, b: 0.08, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -106055,6 +106221,43 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 701640087}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &702737957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 702737958}
+  m_Layer: 0
+  m_Name: PlayerBlockers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &702737958
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 702737957}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1095436944}
+  - {fileID: 1749801611}
+  - {fileID: 553304963}
+  - {fileID: 170679727}
+  - {fileID: 1485714681}
+  - {fileID: 151945829}
+  m_Father: {fileID: 29022683}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &702828856
 GameObject:
   m_ObjectHideFlags: 0
@@ -138678,6 +138881,11 @@ MonoBehaviour:
     optionBResult: {fileID: 11400000, guid: 6870fb266a4f6304485e217700005e15, type: 2}
     postChoiceCommon: {fileID: 0}
   resetFlowOnStart: 1
+  enforceHouseholdOrder: 1
+  allowAnyOrderInEditor: 1
+  householdClosedPrompt: CASE CLOSED
+  householdLockedPrompt: FINISH {0} FIRST
+  householdPromptSeconds: 2.5
   terminalOpenFeedback: {fileID: 1104274404}
   accessCardFeedback: {fileID: 648756192}
   replayRequestFeedback: {fileID: 1517503486}
@@ -142216,27 +142424,7 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 927200401}
-    - targetCorrespondingSourceObject: {fileID: -8610824950652270185, guid: c193306d66136444e804275da55091cf,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 927200400}
-    - targetCorrespondingSourceObject: {fileID: -7387754696770048361, guid: c193306d66136444e804275da55091cf,
-        type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1822931464}
   m_SourcePrefab: {fileID: 100100000, guid: c193306d66136444e804275da55091cf, type: 3}
---- !u!1 &927200394 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -7387754696770048361, guid: c193306d66136444e804275da55091cf,
-    type: 3}
-  m_PrefabInstance: {fileID: 927200393}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &927200395 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: -8610824950652270185, guid: c193306d66136444e804275da55091cf,
-    type: 3}
-  m_PrefabInstance: {fileID: 927200393}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &927200396 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5713616711472042701, guid: c193306d66136444e804275da55091cf,
@@ -142261,27 +142449,6 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 927200393}
   m_PrefabAsset: {fileID: 0}
---- !u!65 &927200400
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 927200395}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 253.4697, y: 125.49997, z: 223.01744}
-  m_Center: {x: -133.3765, y: 81.41582, z: -679.28864}
 --- !u!65 &927200401
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -149321,6 +149488,7 @@ GameObject:
   - component: {fileID: 986879344}
   - component: {fileID: 986879345}
   - component: {fileID: 986879346}
+  - component: {fileID: 986879347}
   m_Layer: 0
   m_Name: Actor_Wife_17F02_BedroomRuntimeRoot
   m_TagString: Untagged
@@ -149378,8 +149546,8 @@ MonoBehaviour:
     stateName: SitToStand
     clip: {fileID: -203655887218126122, guid: 0a132c0a8101d074ca8d0af86a50b191, type: 3}
     loop: 0
-    applyRootMotion: 0
-    stabilizeAnimatorTransform: 1
+    applyRootMotion: 1
+    stabilizeAnimatorTransform: 0
     fadeSeconds: 0.12
     playbackSpeed: 1
   - stateId: WalkLoop
@@ -149394,8 +149562,8 @@ MonoBehaviour:
     stateName: OpenDoorOutwards
     clip: {fileID: -203655887218126122, guid: 6bef0b6d501eebf4ab3e4929b21b484a, type: 3}
     loop: 0
-    applyRootMotion: 0
-    stabilizeAnimatorTransform: 1
+    applyRootMotion: 1
+    stabilizeAnimatorTransform: 0
     fadeSeconds: 0.12
     playbackSpeed: 1
   - stateId: StandIdle
@@ -149432,6 +149600,25 @@ MonoBehaviour:
   minimumCadence: 0.4
   useGameClock: 1
   timeoutFactor: 3
+--- !u!114 &986879347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 986879343}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb3d174f1a58ae44497d82ea37584af7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 1674792742}
+  cuePlayer: {fileID: 1074285335}
+  stepCueId: Wife.Step
+  liftHeight: 0.05
+  descentShare: 0.7
+  stopTolerance: 0.0015
+  minimumStepInterval: 0.2
 --- !u!1001 &987009400
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -161037,6 +161224,39 @@ MonoBehaviour:
     maxDistance: 10
     duckWhileDialogue: 0
     dialogueDuckScale: 0.56
+  - cueId: Wife.Step
+    soundId: FOLEY.HumanStep
+    placementNote: One step per foot plant while Claire walks and steps through the
+      door (HearthActorFootsteps on her move root). Replaces the Wife.Walk loop,
+      whose recorded pace was about twice her stride.
+    automaticallyTriggered: 1
+    source: {fileID: 241649860}
+    primaryClip: {fileID: 0}
+    alternateClips:
+    - {fileID: 8300000, guid: 47ef67964bb7ef146b634b9dd133ad99, type: 3}
+    - {fileID: 8300000, guid: 0c094902ed0e7874580d14bb14dcd09d, type: 3}
+    - {fileID: 8300000, guid: a8b22f4d92bc25d429f380a928b4907b, type: 3}
+    - {fileID: 8300000, guid: 6312dabab70526540826b29dca442b6a, type: 3}
+    - {fileID: 8300000, guid: f7a9888e3c86db74cb7911d61d990128, type: 3}
+    - {fileID: 8300000, guid: e8994f5d34ab0224db65100ec6ca0ace, type: 3}
+    - {fileID: 8300000, guid: 61b49cea1624f754bb9a5a77c03c735e, type: 3}
+    - {fileID: 8300000, guid: 3d7cc69ff1c4dc045b224284b1220a40, type: 3}
+    loop: 0
+    restartIfPlaying: 1
+    playFromSeconds: 0
+    playDurationSeconds: 0
+    channel: 3
+    baseVolume: 0.72
+    pitch: 1
+    randomPitchRange: 0.04
+    followTarget: {fileID: 986879344}
+    localOffset: {x: 0, y: 0, z: 0}
+    followWhilePlaying: 1
+    spatialBlend: 1
+    minDistance: 1
+    maxDistance: 10
+    duckWhileDialogue: 0
+    dialogueDuckScale: 0.56
   - cueId: Dining.TableFoley
     soundId: FOLEY.Table
     placementNote: One restrained table/dish cue when the dining observation begins.
@@ -163688,7 +163908,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.015, g: 0.04, b: 0.062, a: 0.78}
+  m_Color: {r: 0.035, g: 0.055, b: 0.08, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -163877,6 +164097,59 @@ MonoBehaviour:
   blendDistance: 0
   weight: 0
   sharedProfile: {fileID: 11400000, guid: 99168026d6ac8f4418226aadbd40f6d3, type: 2}
+--- !u!1 &1095436943
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1095436944}
+  - component: {fileID: 1095436945}
+  m_Layer: 0
+  m_Name: Block_EastGlass
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1095436944
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1095436943}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.999995, z: -0, w: 0.003170551}
+  m_LocalPosition: {x: 21.06496, y: 2.2, z: 11.735017}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 702737958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1095436945
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1095436943}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3, y: 4.2, z: 30.070616}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1095640270
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -203010,6 +203283,39 @@ MonoBehaviour:
     maxDistance: 10
     duckWhileDialogue: 0
     dialogueDuckScale: 0.56
+  - cueId: Daughter.Step
+    soundId: FOLEY.HumanStep
+    placementNote: One step per foot plant while Ava walks out at night (HearthActorFootsteps
+      on her move root). Replaces the Daughter.Walk loop, whose recorded pace was
+      about 1.5 times her stride.
+    automaticallyTriggered: 1
+    source: {fileID: 711069683}
+    primaryClip: {fileID: 0}
+    alternateClips:
+    - {fileID: 8300000, guid: 47ef67964bb7ef146b634b9dd133ad99, type: 3}
+    - {fileID: 8300000, guid: 0c094902ed0e7874580d14bb14dcd09d, type: 3}
+    - {fileID: 8300000, guid: a8b22f4d92bc25d429f380a928b4907b, type: 3}
+    - {fileID: 8300000, guid: 6312dabab70526540826b29dca442b6a, type: 3}
+    - {fileID: 8300000, guid: f7a9888e3c86db74cb7911d61d990128, type: 3}
+    - {fileID: 8300000, guid: e8994f5d34ab0224db65100ec6ca0ace, type: 3}
+    - {fileID: 8300000, guid: 61b49cea1624f754bb9a5a77c03c735e, type: 3}
+    - {fileID: 8300000, guid: 3d7cc69ff1c4dc045b224284b1220a40, type: 3}
+    loop: 0
+    restartIfPlaying: 1
+    playFromSeconds: 0
+    playDurationSeconds: 0
+    channel: 3
+    baseVolume: 0.72
+    pitch: 1
+    randomPitchRange: 0.04
+    followTarget: {fileID: 1869312528}
+    localOffset: {x: 0, y: 0, z: 0}
+    followWhilePlaying: 1
+    spatialBlend: 1
+    minDistance: 1
+    maxDistance: 10
+    duckWhileDialogue: 0
+    dialogueDuckScale: 0.56
   - cueId: Daughter.Keypad
     soundId: UI.Navigation
     placementNote: Plays when EnteringCode begins. Use a short keypad sequence or
@@ -218024,6 +218330,59 @@ Transform:
   - {fileID: 1541740411}
   m_Father: {fileID: 1720158566}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1485714680
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1485714681}
+  - component: {fileID: 1485714682}
+  m_Layer: 0
+  m_Name: Block_VestibuleWestEnd
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1485714681
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1485714680}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.9999976, z: -0, w: 0.0022058492}
+  m_LocalPosition: {x: -14.679873, y: 2.2, z: 6.9899983}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 702737958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1485714682
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1485714680}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3, y: 4.2, z: 4.5999646}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1485915064
 GameObject:
   m_ObjectHideFlags: 0
@@ -242512,6 +242871,23 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1674792743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1674792740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3fbb44546637534aa7ba142072c7d2a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 1674792742}
+  actorRoot: {fileID: 986879344}
+  applyHorizontalPosition: 1
+  applyRotation: 0
+  restoreAnimatorChildLocalTransform: 1
 --- !u!1 &1675286937
 GameObject:
   m_ObjectHideFlags: 0
@@ -245518,6 +245894,8 @@ MonoBehaviour:
   wifeDoorPauseAnchor: {fileID: 1353746735}
   wifeExitOutsideAnchor: {fileID: 1703224930}
   bedroomWifeWalker: {fileID: 986879346}
+  bedroomWifeFootsteps: {fileID: 986879347}
+  exitWalkSkipDistance: 0.15
   wifeDoorPauseSeconds: 0.45
   waitAfterDoorOpenSeconds: 0.55
   hideBedroomWifeAfterExit: 0
@@ -246318,7 +246696,7 @@ Transform:
   m_GameObject: {fileID: 1703224929}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.98028874, z: -0, w: 0.1975702}
-  m_LocalPosition: {x: -2309.939, y: 111.6856, z: 585.325}
+  m_LocalPosition: {x: -2309.719, y: 111.686, z: 585.038}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -253251,6 +253629,59 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.90966797, y: 0.95166, z: 0.927246}
   m_Center: {x: -0.0019529909, y: 0, z: 0}
+--- !u!1 &1749801610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1749801611}
+  - component: {fileID: 1749801612}
+  m_Layer: 0
+  m_Name: Block_LoungeNorthGlass
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1749801611
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1749801610}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.6959637, z: -0, w: 0.718077}
+  m_LocalPosition: {x: 3.115059, y: 2.2, z: 26.50497}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 702737958}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1749801612
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1749801610}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.3, y: 4.2, z: 8.734248}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1749935236
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -264761,27 +265192,6 @@ MonoBehaviour:
   facingAngle: 5.8547297
   contentRoot: {fileID: 1808316060}
   billboardAnchor: {fileID: 1370639166}
---- !u!65 &1822931464
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 927200394}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 259.4088, y: 125, z: 249.3023}
-  m_Center: {x: -131.39268, y: 81.6658, z: -666.1462}
 --- !u!1 &1823555831
 GameObject:
   m_ObjectHideFlags: 0
@@ -265047,7 +265457,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.015, g: 0.05, b: 0.075, a: 0.32}
+  m_Color: {r: 0.035, g: 0.055, b: 0.08, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -270891,6 +271301,7 @@ GameObject:
   - component: {fileID: 1869312528}
   - component: {fileID: 1869312527}
   - component: {fileID: 1869312529}
+  - component: {fileID: 1869312530}
   m_Layer: 0
   m_Name: Actor_Daughter_17F03_RuntimeRoot
   m_TagString: Untagged
@@ -270995,6 +271406,25 @@ MonoBehaviour:
   minimumCadence: 0.4
   useGameClock: 1
   timeoutFactor: 3
+--- !u!114 &1869312530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1869312526}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb3d174f1a58ae44497d82ea37584af7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  animator: {fileID: 402750082}
+  cuePlayer: {fileID: 1380518035}
+  stepCueId: Daughter.Step
+  liftHeight: 0.05
+  descentShare: 0.7
+  stopTolerance: 0.0015
+  minimumStepInterval: 0.2
 --- !u!1 &1869506933
 GameObject:
   m_ObjectHideFlags: 0

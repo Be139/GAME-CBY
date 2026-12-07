@@ -86,6 +86,8 @@ public class HearthFirstPersonHudController : MonoBehaviour
         new Dictionary<HearthFirstPersonHudPageId, HearthFirstPersonHudPage>();
 
     private HearthFirstPersonHudPageId currentPageId = HearthFirstPersonHudPageId.None;
+    private HearthLocationHudView liveLocationView;
+    private HearthHouseholdProgressState householdProgress;
     private int menuSelectionIndex;
     private int finalChoiceSelectionIndex;
     private Coroutine trustDeltaRoutine;
@@ -298,6 +300,7 @@ public class HearthFirstPersonHudController : MonoBehaviour
     {
         menuSelectionIndex = Mathf.Clamp(menuSelectionIndex, 0, 2);
         ShowPage(HearthFirstPersonHudPageId.Slide03MainMenu);
+        RefreshMainMenuLiveText();
         RefreshMenuFocus();
         PlayOneShot(openMenuClip);
     }
@@ -347,6 +350,83 @@ public class HearthFirstPersonHudController : MonoBehaviour
     public void OpenTodayRounds()
     {
         ShowPage(HearthFirstPersonHudPageId.Slide05TodayRounds);
+        RefreshTodayRoundsStates();
+    }
+
+    // The Tab menu pages were authored with sample values (location "17F CORRIDOR", no task, fixed round
+    // states). They now show the live location, the current task and each household's state when opened.
+    private void RefreshMainMenuLiveText()
+    {
+        HearthFirstPersonHudPage page;
+        if (!pageMap.TryGetValue(HearthFirstPersonHudPageId.Slide03MainMenu, out page) || page == null)
+        {
+            return;
+        }
+
+        TMP_Text location = FindTextByName(page.transform, "V2_MenuLocationValue");
+        if (liveLocationView == null)
+        {
+            liveLocationView = GetComponentInChildren<HearthLocationHudView>(true);
+        }
+
+        string locationLabel = liveLocationView != null ? liveLocationView.CurrentLabel : string.Empty;
+        if (location != null && !string.IsNullOrWhiteSpace(locationLabel))
+        {
+            location.text = locationLabel;
+        }
+
+        TMP_Text task = FindTextByName(page.transform, "V2_MenuTaskBody");
+        if (task != null)
+        {
+            bool hasTask = !string.IsNullOrWhiteSpace(currentTaskLabel);
+            task.text = hasTask ? currentTaskLabel : string.Empty;
+            task.gameObject.SetActive(hasTask);
+        }
+    }
+
+    private void RefreshTodayRoundsStates()
+    {
+        HearthFirstPersonHudPage page;
+        if (!pageMap.TryGetValue(HearthFirstPersonHudPageId.Slide05TodayRounds, out page) || page == null)
+        {
+            return;
+        }
+
+        if (householdProgress == null)
+        {
+            householdProgress = FindObjectOfType<HearthHouseholdProgressState>(true);
+        }
+
+        if (householdProgress == null)
+        {
+            return;
+        }
+
+        string[] households = { "17F01", "17F02", "17F03" };
+        string[] stateTexts = { "Text_007_DONE", "Text_011_IN_CHECK", "Text_015_PENDING" };
+        bool currentShown = false;
+        for (int i = 0; i < households.Length; i++)
+        {
+            TMP_Text state = FindTextByName(page.transform, stateTexts[i]);
+            if (state == null)
+            {
+                continue;
+            }
+
+            if (householdProgress.HasHouseholdCompleted(households[i]))
+            {
+                state.text = "DONE";
+            }
+            else if (!currentShown)
+            {
+                state.text = "IN CHECK";
+                currentShown = true;
+            }
+            else
+            {
+                state.text = "PENDING";
+            }
+        }
     }
 
     public void OpenDispositionHistory()

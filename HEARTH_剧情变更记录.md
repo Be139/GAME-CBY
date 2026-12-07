@@ -1348,3 +1348,14 @@ casual_Female_K (9) -> REF_Wife_17F02_ExitOutside
 - 画面：全屏和窗口都保持 16:9（例如 2560×1600 屏幕全屏时上下各有黑边）；窗口模式默认 1600×900，不能拉伸。最初做成可拉伸，非 16:9 截图里人类 HUD 的细边框会横穿画面、4:3 时终端特写两侧被裁，所以改为固定 16:9。
 - 涉及对象：`Gameplay/UI/TitleScreen`、`Gameplay/UI/PauseMenu`、`Gameplay/Finale_17F04/UI/EndCard_17F04`、`Gameplay/Finale_17F04`（Hearth17F04FinaleController）、`Terminal_17F04_Home_V2`、`Gameplay/ReplayRoom_17F02/RuntimeActors/Actor_Wife_17F02_BedroomRuntimeRoot`、`Actor_Daughter_17F03_RuntimeRoot`。
 - 没有新增或改动正式对白；标题、暂停、设置、结束画面、家门和住户顺序提示都是界面文字。程序与使用方法见 `脚本使用说明总表.md` 第 8 节 2026-12-02 第二轮。
+
+## 2026-12-06 第二轮：17F02 Claire 出门走位与脚步声、各处 UI 对齐（已实现，未提交）
+
+来源：用户当日实机截图反馈：“女主在行走的时候，脚步的声音频率跟实际走的频率不对，声音的频率过高了……女主行走以及拉开门的动作，你没有调整它的位置……会出现一些瞬移的情况，你也需要根据我们游戏的正式流程修改一下。”另外六处 UI 意见见 `脚本使用说明总表.md` 第 8 节同日第二轮。
+
+- 17F02 流程顺序不变：Claire 回应 Ben → 从床边起身 → 走到卧室门口站定 → 开门并穿门走出 → 在门外站定 → 黑场切到餐厅段。
+- 瞬移原因：起身、走路、开门三段动作把水平位移“烘焙”在姿势里，而人物位置由脚本另行移动。起身后身体比位置点靠前约 0.37 米；开门动作里她已经穿门走出约 2.1 米，位置点却还在门内，动作一结束身体被拉回门内，再走一遍出门。
+- 现在：起身和开门由动作本身的根运动带着人物位置走（起身前移约 0.33 米，开门后直接到门外）；走路循环原地播放，由走路组件移动。门外终点 `Anchor_Wife_17F02_ExitOutside`（和参考模型 `REF_Wife_17F02_ExitOutside`）移到开门动作的结束位置 (-2309.719, 111.686, 585.038)，开门后不再往回挪。卧室起点、门口停顿点、中间路线锚点没有改。
+- 脚步声：原来是一段每秒约 3.4 步的循环录音，Claire 实际每秒约 1.6 步。现在每次脚落地播一步（从同一录音切出的 8 段单步里随机选），走路和穿门时都有，站定时没有。17F03 Ava 夜里走出房间同样改为按步播放（她每秒约 2.2 步，原循环也快了约一半）。
+- 涉及对象：`Gameplay/ReplayRoom_17F02/RuntimeActors/Actor_Wife_17F02_BedroomRuntimeRoot`（新增脚步组件）、其子物体 `casual_Female_K@Sitting_Disbelief`（新增根运动转移组件）、`Gameplay/Anchors/Anchor_Wife_17F02_ExitOutside`、`Gameplay/Audio/StorySFX_17F02` 的新 cue `Wife.Step`；`Actor_Daughter_17F03_RuntimeRoot` 与 17F03 的新 cue `Daughter.Step`。
+- 没有改动对白、字幕或动作片段本身。

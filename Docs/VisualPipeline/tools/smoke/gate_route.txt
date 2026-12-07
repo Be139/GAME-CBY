@@ -9,6 +9,7 @@ skipintro
 wait 2
 auto on
 until HearthLobbyFlowController CurrentStage FreeExploration 120
+walk 1
 shot r02_lobby
 call HearthLobbyTaskTerminalInteractable Interact
 wait 2
@@ -19,6 +20,7 @@ wait 3
 call HearthLobbyElevatorInteractable Interact
 until HearthLobbyFlowController CurrentStage ArrivedFloor17 180
 wait 4
+walk 1
 shot r03_arrived
 # gate
 obj InspectionTerminal_17F04 Interact

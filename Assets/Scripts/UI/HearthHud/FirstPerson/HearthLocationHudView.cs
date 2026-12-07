@@ -28,6 +28,12 @@ public class HearthLocationHudView : MonoBehaviour
     private Coroutine transitionRoutine;
     private Coroutine delayedHideRoutine;
     private string currentLabel;
+
+    // The label last passed to ShowLocation (empty while hidden); the Tab menu shows it as the live location.
+    public string CurrentLabel
+    {
+        get { return currentLabel ?? string.Empty; }
+    }
     private bool visible;
 
     public float FadeDuration
@@ -49,6 +55,33 @@ public class HearthLocationHudView : MonoBehaviour
         ResolveReferences();
         ApplyStyle();
         HideImmediate();
+    }
+
+    // Hiding the whole Human HUD (for example while a terminal or the 17F04 entry runs) deactivates this
+    // object and stops its coroutines mid-fade. Finish an interrupted transition here: otherwise the value
+    // stays faded (it stayed at 8% in 17F04), because ShowLocation with an unchanged label returns early.
+    private void OnDisable()
+    {
+        bool interrupted = transitionRoutine != null || delayedHideRoutine != null;
+        transitionRoutine = null;
+        if (delayedHideRoutine != null)
+        {
+            delayedHideRoutine = null;
+            visible = keepVisibleWhenHidden;
+        }
+
+        if (!interrupted)
+        {
+            return;
+        }
+
+        transform.localScale = Vector3.one;
+        SetLocationValueAlpha(1f);
+        SetGlowAlpha(0f);
+        if (canvasGroup != null)
+        {
+            canvasGroup.alpha = visible || keepVisibleWhenHidden ? 1f : 0f;
+        }
     }
 
     private void OnValidate()
@@ -93,7 +126,8 @@ public class HearthLocationHudView : MonoBehaviour
             canvasGroup.alpha = 0f;
         }
 
-        if (!labelChanged && visible && canvasGroup != null && canvasGroup.alpha >= 0.99f)
+        if (!labelChanged && visible && canvasGroup != null && canvasGroup.alpha >= 0.99f &&
+            (transitionRoutine != null || LocationValueFullyShown()))
         {
             return;
         }
@@ -404,6 +438,11 @@ public class HearthLocationHudView : MonoBehaviour
         Color color = glowColor;
         color.a = Mathf.Clamp01(alpha);
         glowText.color = color;
+    }
+
+    private bool LocationValueFullyShown()
+    {
+        return locationText == null || locationText.color.a >= textColor.a * 0.99f;
     }
 
     private void SetLocationValueAlpha(float alpha)

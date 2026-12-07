@@ -9,6 +9,7 @@ wait 4
 shot a02_lobby_dialogue
 auto on
 until HearthLobbyFlowController CurrentStage FreeExploration 120
+walk 1
 wait 1
 shot a03_lobby_free
 auto off
@@ -28,6 +29,7 @@ wait 3
 call HearthLobbyElevatorInteractable Interact
 until HearthLobbyFlowController CurrentStage ArrivedFloor17 180
 wait 4
+walk 1
 obj InspectionTerminal_17F01 Interact
 wait 4
 shot a06_terminal_17F01

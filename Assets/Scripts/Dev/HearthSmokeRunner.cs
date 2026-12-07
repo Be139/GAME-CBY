@@ -15,10 +15,13 @@ using UnityEngine;
 // route.txt holds steps separated by ';' or new lines, the same language as the editor's
 // Docs/VisualPipeline/tools/_work/s1201/play_flow.cs:
 //   wait S | shot NAME | adv | skipintro | auto on|off | call TYPE METHOD [ARG]
-//   obj GAMEOBJECT METHOD [ARG] | until TYPE MEMBER VALUE TIMEOUT | quit
+//   obj GAMEOBJECT METHOD [ARG] | until TYPE MEMBER VALUE TIMEOUT | walk S | quit
 // "auto on" advances manual dialogue every 1.2 s, completes hold prompts after 1.5 s and resumes
-// the pause menu if a focus change opened it. Every step, warning, error and exception goes to
-// DIR/smoke.log (default: next to the executable, folder SmokeOutput); the player quits after the last step.
+// the pause menu if a focus change opened it. "walk S" pushes the human rig forward, back, right and
+// left for S seconds each at its walking speed and logs the distances; movement switched off by a
+// control lock, or a rig that cannot cover half the expected distance in any direction, is an error.
+// Every step, warning, error and exception goes to DIR/smoke.log (default: next to the executable,
+// folder SmokeOutput); the player quits after the last step.
 public sealed class HearthSmokeRunner : MonoBehaviour
 {
     private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -35,6 +38,21 @@ public sealed class HearthSmokeRunner : MonoBehaviour
     private float untilStart, untilEnd;
     private int errors;
     private bool finished;
+
+    // "walk S" state: the rig is driven the way FirstPersonMovement drives it while a key is held
+    // (velocity in the rig's frame, set every physics step), one direction after another.
+    private static readonly Vector2[] WalkDirections =
+    {
+        new Vector2(0f, 1f), new Vector2(0f, -1f), new Vector2(1f, 0f), new Vector2(-1f, 0f)
+    };
+    private FirstPersonMovement walkMover;
+    private Rigidbody walkBody;
+    private int walkIndex = -1;
+    private float walkSeconds;
+    private float walkStepEnd;
+    private float walkBest;
+    private Vector3 walkFrom;
+    private string walkDistances;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
@@ -92,6 +110,20 @@ public sealed class HearthSmokeRunner : MonoBehaviour
         {
             nextAuto = now + 1.2f;
             AutoAdvance(now);
+        }
+
+        if (walkIndex >= 0)
+        {
+            if (Time.timeScale <= 0f)
+            {
+                // Paused (for example by a focus-loss pause menu that "auto on" is about to close):
+                // physics does not run, so the walk clock waits as well.
+                walkStepEnd += Time.unscaledDeltaTime;
+                return;
+            }
+
+            UpdateWalk(now);
+            return;
         }
 
         if (untilType != null)
@@ -202,6 +234,12 @@ public sealed class HearthSmokeRunner : MonoBehaviour
                     untilStart = now;
                     untilEnd = now + float.Parse(a[4], Inv);
                     return;
+                case "walk":
+                    if (BeginWalk(a.Length > 1 ? float.Parse(a[1], Inv) : 1f, now, out note))
+                    {
+                        return;
+                    }
+                    break;
                 case "quit":
                     Finish();
                     return;
@@ -217,6 +255,89 @@ public sealed class HearthSmokeRunner : MonoBehaviour
         }
 
         Write(step + (note.Length > 0 ? " " + note : string.Empty));
+    }
+
+    private void FixedUpdate()
+    {
+        if (walkIndex < 0 || walkBody == null || walkMover == null)
+        {
+            return;
+        }
+
+        Vector2 direction = WalkDirections[walkIndex];
+        float speed = walkMover.speed;
+        walkBody.velocity = walkMover.transform.rotation *
+            new Vector3(direction.x * speed, walkBody.velocity.y, direction.y * speed);
+    }
+
+    private bool BeginWalk(float seconds, float now, out string note)
+    {
+        walkMover = null;
+        foreach (FirstPersonMovement mover in FindObjectsOfType<FirstPersonMovement>())
+        {
+            if (mover.gameObject.activeInHierarchy && (walkMover == null || mover.name == "HumanRig"))
+            {
+                walkMover = mover;
+            }
+        }
+
+        walkBody = walkMover != null ? walkMover.GetComponent<Rigidbody>() : null;
+        if (walkBody == null || !walkMover.enabled || walkBody.isKinematic)
+        {
+            errors++;
+            note = walkBody == null ? "NO RIG" : "LOCKED (movement off or rigidbody kinematic)";
+            walkMover = null;
+            walkBody = null;
+            return false;
+        }
+
+        // FirstPersonMovement would overwrite the velocity with zero input every physics step.
+        walkMover.enabled = false;
+        walkSeconds = Mathf.Max(0.2f, seconds);
+        walkIndex = 0;
+        walkBest = 0f;
+        walkDistances = string.Empty;
+        walkFrom = walkBody.position;
+        walkStepEnd = now + walkSeconds;
+        note = string.Empty;
+        return true;
+    }
+
+    private void UpdateWalk(float now)
+    {
+        if (now < walkStepEnd)
+        {
+            return;
+        }
+
+        Vector3 moved = walkBody.position - walkFrom;
+        moved.y = 0f;
+        walkBest = Mathf.Max(walkBest, moved.magnitude);
+        walkDistances += " " + moved.magnitude.ToString("F2", Inv);
+        walkIndex++;
+        if (walkIndex < WalkDirections.Length)
+        {
+            walkFrom = walkBody.position;
+            walkStepEnd = now + walkSeconds;
+            return;
+        }
+
+        walkIndex = -1;
+        walkBody.velocity = new Vector3(0f, walkBody.velocity.y, 0f);
+        walkMover.enabled = true;
+        float expected = walkMover.speed * walkSeconds;
+        bool stuck = walkBest < expected * 0.5f;
+        if (stuck)
+        {
+            errors++;
+        }
+
+        Write("walk " + walkSeconds.ToString("F1", Inv) + " moved" + walkDistances +
+              " m (forward back right left, expected " + expected.ToString("F1", Inv) + " each)" +
+              (stuck ? " STUCK" : " ok"));
+        walkMover = null;
+        walkBody = null;
+        next = now + 0.3f;
     }
 
     private void AutoAdvance(float now)

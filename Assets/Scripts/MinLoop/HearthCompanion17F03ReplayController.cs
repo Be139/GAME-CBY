@@ -115,6 +115,8 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
     [SerializeField] private SmartDoorController daughterDoor;
     [Tooltip("Walking (speed, acceleration, turning, walk-cycle cadence) lives on this component on the daughter's move root. Found on the move root when empty.")]
     [SerializeField] private HearthActorWalker daughterWalker;
+    [Tooltip("Plays one step cue per foot plant while Ava walks. Found on the move root when empty; without it the old looped step cue plays while she walks.")]
+    [SerializeField] private HearthActorFootsteps daughterFootsteps;
 
     [Header("Dialogue Assets")]
     [SerializeField] private HearthDialogueSequence terminalEntrySequence;
@@ -628,9 +630,9 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
 
         yield return WaitSeconds(afterDoorOpenSeconds);
         PlayActorLoop(daughterAnimation, daughterWalkId);
-        StartStorySfxLoop(daughterWalkCueId);
+        StartDaughterSteps();
         yield return WalkDaughter(daughterNightPathPoints);
-        StopStorySfx(daughterWalkCueId);
+        StopDaughterSteps();
 
         currentStep = ReplayStep.NightDialogue;
         PlayActorLoop(daughterAnimation, daughterTalkingId);
@@ -663,7 +665,7 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
     private IEnumerator ReturnToHumanAndDispositionRoutine()
     {
         currentStep = ReplayStep.ReturningToHuman;
-        StopStorySfx(daughterWalkCueId);
+        StopDaughterSteps();
         SetRobotControl(false, false, false);
         SetGazeTarget(null);
         yield return FadeBlackTo(1f, fadeOutSeconds);
@@ -837,9 +839,48 @@ public class HearthCompanion17F03ReplayController : MonoBehaviour
         HearthStoryCueService.Stop(sfxCuePlayer, cueId);
     }
 
+    // Steps follow Ava's feet (HearthActorFootsteps on her move root); without that component the old
+    // looped step cue plays while she walks.
+    private void StartDaughterSteps()
+    {
+        HearthActorFootsteps steps = ResolveDaughterFootsteps();
+        if (steps != null)
+        {
+            steps.enabled = true;
+            return;
+        }
+
+        StartStorySfxLoop(daughterWalkCueId);
+    }
+
+    private void StopDaughterSteps()
+    {
+        HearthActorFootsteps steps = ResolveDaughterFootsteps();
+        if (steps != null)
+        {
+            steps.enabled = false;
+        }
+
+        StopStorySfx(daughterWalkCueId);
+    }
+
+    private HearthActorFootsteps ResolveDaughterFootsteps()
+    {
+        if (daughterFootsteps == null && daughterMoveRoot != null)
+        {
+            daughterFootsteps = daughterMoveRoot.GetComponent<HearthActorFootsteps>();
+        }
+
+        return daughterFootsteps;
+    }
+
     private void StopAllStorySfx()
     {
         HearthStoryCueService.StopAll(sfxCuePlayer);
+        if (daughterFootsteps != null)
+        {
+            daughterFootsteps.enabled = false;
+        }
     }
 
     private IEnumerator PlayDialogue(HearthDialogueSequence sequence)

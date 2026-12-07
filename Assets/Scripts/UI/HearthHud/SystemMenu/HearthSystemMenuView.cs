@@ -152,7 +152,7 @@ public sealed class HearthSystemMenuView : MonoBehaviour
             row.label.color = i == selected ? selectedColor : normalColor;
             if (row.value != null)
             {
-                row.value.text = option.value != null ? option.value() : string.Empty;
+                SetValueText(row.value, option.value != null ? option.value() : string.Empty);
                 row.value.color = row.label.color;
             }
         }
@@ -421,6 +421,30 @@ public sealed class HearthSystemMenuView : MonoBehaviour
         {
             uiAudio.PlayOneShot(clip);
         }
+    }
+
+    // Setting values arrive as "<    value    >". Shown as written, the arrows move with the value's width,
+    // so they sat on different columns from row to row (WINDOWED against 80). Here the left arrow sits on
+    // the left edge of the value box, the right arrow on its right edge and the value is centred between.
+    private static void SetValueText(TMP_Text target, string value)
+    {
+        string text = value ?? string.Empty;
+        if (text.Length < 2 || text[0] != '<' || text[text.Length - 1] != '>')
+        {
+            target.text = text;
+            return;
+        }
+
+        string inner = text.Substring(1, text.Length - 2).Trim();
+        float box = Mathf.Max(1f, target.rectTransform.rect.width);
+        float innerWidth = target.GetPreferredValues(inner).x;
+        float arrowWidth = target.GetPreferredValues(">").x;
+        float innerStart = Mathf.Max(0f, (box - innerWidth) * 0.5f) / box * 100f;
+        float arrowStart = Mathf.Max(0f, box - arrowWidth) / box * 100f;
+        target.alignment = TextAlignmentOptions.Left;
+        target.text = "<noparse><</noparse><pos=" +
+            innerStart.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%>" + inner +
+            "<pos=" + arrowStart.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%>>";
     }
 
     private static void SetText(TMP_Text text, string value)

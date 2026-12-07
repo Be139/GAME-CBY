@@ -136,7 +136,7 @@ public class HearthActorAnimatorDriver : MonoBehaviour
         animator.enabled = true;
         animator.applyRootMotion = slot.applyRootMotion;
         animator.speed = 1f;
-        currentStabilizeAnimatorTransform = slot.stabilizeAnimatorTransform;
+        currentStabilizeAnimatorTransform = StabilizesTransform(slot);
         RestoreRootMotionChildBaseline();
         RestoreAnimatorTransformNow();
         activeStateHash = Animator.StringToHash(statePath);
@@ -307,7 +307,7 @@ public class HearthActorAnimatorDriver : MonoBehaviour
         animator.speed = Mathf.Max(0.01f, slot.playbackSpeed);
         animator.applyRootMotion = slot.applyRootMotion;
         RestoreAnimatorTransformNow();
-        currentStabilizeAnimatorTransform = slot.stabilizeAnimatorTransform;
+        currentStabilizeAnimatorTransform = StabilizesTransform(slot);
         RestoreRootMotionChildBaseline();
 
         int stateHash = Animator.StringToHash(statePath);
@@ -329,6 +329,13 @@ public class HearthActorAnimatorDriver : MonoBehaviour
         activeStateHash = stateHash;
         activeStateId = slot.stateId;
         return slot.clip != null ? slot.clip.length / Mathf.Max(0.01f, slot.playbackSpeed) : 0f;
+    }
+
+    // A state that moves the actor through root motion is never pinned: pinning the Animator transform
+    // every LateUpdate would cancel the motion before HearthActorRootMotionRelay hands it to the actor root.
+    private static bool StabilizesTransform(StateSlot slot)
+    {
+        return slot.stabilizeAnimatorTransform && !slot.applyRootMotion;
     }
 
     private string ResolveStatePath(string stateName)

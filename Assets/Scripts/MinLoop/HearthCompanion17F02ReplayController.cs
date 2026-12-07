@@ -105,6 +105,10 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
     [SerializeField] private Transform wifeExitOutsideAnchor;
     [Tooltip("Walking (speed, acceleration, turning, walk-cycle cadence) lives on this component on the wife's move root. Found on the move root when empty.")]
     [SerializeField] private HearthActorWalker bedroomWifeWalker;
+    [Tooltip("Plays one step cue per foot plant while Claire walks, opens the door and steps through it. Found on the move root when empty; without it the old looped step cue plays while she walks.")]
+    [SerializeField] private HearthActorFootsteps bedroomWifeFootsteps;
+    [Tooltip("The door clip carries her through the doorway with root motion; the walk to the exit anchor is skipped when she already stands this close to it (metres).")]
+    [SerializeField, Min(0f)] private float exitWalkSkipDistance = 0.15f;
     [SerializeField] private float wifeDoorPauseSeconds = 0.45f;
     [SerializeField] private float waitAfterDoorOpenSeconds = 0.55f;
     [SerializeField] private bool hideBedroomWifeAfterExit;
@@ -716,7 +720,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         PlayStorySfx(wifeStandCueId);
         yield return PlayActorOnceAndWait(bedroomWifeAnimation, bedroomWifeSitToStandAnimationId);
         PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
-        StartStorySfxLoop(wifeWalkCueId);
+        StartWifeSteps();
 
         // One continuous walk to the door (speeds up, rounds the corners, slows into the door point).
         bool hasExplicitSimpleRoute = HasPathPoints(wifeBeforeDoorPathPoints) || HasPathPoints(wifeAfterDoorPathPoints);
@@ -738,7 +742,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         yield return WalkWife(moveRoot, toDoor);
 
         StopWifeWalking();
-        StopStorySfx(wifeWalkCueId);
+        PauseWifeLoopSteps();
 
         if (wifeDoorPauseSeconds > 0f)
         {
@@ -751,9 +755,6 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         {
             yield return WaitForReplaySeconds(waitAfterDoorOpenSeconds);
         }
-
-        PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
-        StartStorySfxLoop(wifeWalkCueId);
 
         List<Transform> outOfRoom = new List<Transform>();
         if (hasExplicitSimpleRoute)
@@ -766,8 +767,14 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         }
 
         outOfRoom.Add(wifeExitOutsideAnchor);
-        yield return WalkWife(moveRoot, outOfRoom);
-        StopStorySfx(wifeWalkCueId);
+        if (NeedsExitWalk(moveRoot, outOfRoom))
+        {
+            PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
+            StartWifeSteps();
+            yield return WalkWife(moveRoot, outOfRoom);
+        }
+
+        StopWifeSteps();
         FinalizeWifeAtExit(moveRoot);
     }
 
@@ -776,7 +783,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         PlayStorySfx(wifeStandCueId);
         yield return PlayActorOnceAndWait(bedroomWifeAnimation, bedroomWifeSitToStandAnimationId);
         PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
-        StartStorySfxLoop(wifeWalkCueId);
+        StartWifeSteps();
 
         int splitIndex = ResolveDoorOpenPathSplitIndex();
         List<Transform> toDoor = new List<Transform>();
@@ -784,7 +791,7 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
         toDoor.Add(wifeDoorPauseAnchor);
         yield return WalkWife(moveRoot, toDoor);
         StopWifeWalking();
-        StopStorySfx(wifeWalkCueId);
+        PauseWifeLoopSteps();
 
         if (wifeDoorPauseSeconds > 0f)
         {
@@ -798,13 +805,17 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
             yield return WaitForReplaySeconds(waitAfterDoorOpenSeconds);
         }
 
-        PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
-        StartStorySfxLoop(wifeWalkCueId);
         List<Transform> outOfRoom = new List<Transform>();
         AddRoutePoints(outOfRoom, wifeExitPathPoints, splitIndex, GetPathLength(wifeExitPathPoints));
         outOfRoom.Add(wifeExitOutsideAnchor);
-        yield return WalkWife(moveRoot, outOfRoom);
-        StopStorySfx(wifeWalkCueId);
+        if (NeedsExitWalk(moveRoot, outOfRoom))
+        {
+            PlayActorLoop(bedroomWifeAnimation, bedroomWifeWalkLoopAnimationId);
+            StartWifeSteps();
+            yield return WalkWife(moveRoot, outOfRoom);
+        }
+
+        StopWifeSteps();
         FinalizeWifeAtExit(moveRoot);
     }
 
@@ -831,6 +842,71 @@ public class HearthCompanion17F02ReplayController : MonoBehaviour
     private void StopAllStorySfx()
     {
         HearthStoryCueService.StopAll(sfxCuePlayer);
+        if (bedroomWifeFootsteps != null)
+        {
+            bedroomWifeFootsteps.enabled = false;
+        }
+    }
+
+    // Steps follow her feet (HearthActorFootsteps) for the whole exit, the door clip included; without that
+    // component the old looped step cue runs while the move root walks and pauses at the door.
+    private void StartWifeSteps()
+    {
+        HearthActorFootsteps steps = ResolveWifeFootsteps();
+        if (steps != null)
+        {
+            steps.enabled = true;
+            return;
+        }
+
+        StartStorySfxLoop(wifeWalkCueId);
+    }
+
+    private void PauseWifeLoopSteps()
+    {
+        if (ResolveWifeFootsteps() == null)
+        {
+            StopStorySfx(wifeWalkCueId);
+        }
+    }
+
+    private void StopWifeSteps()
+    {
+        HearthActorFootsteps steps = ResolveWifeFootsteps();
+        if (steps != null)
+        {
+            steps.enabled = false;
+        }
+
+        StopStorySfx(wifeWalkCueId);
+    }
+
+    private HearthActorFootsteps ResolveWifeFootsteps()
+    {
+        if (bedroomWifeFootsteps == null)
+        {
+            Transform moveRoot = ResolveBedroomWifeMoveRoot();
+            if (moveRoot != null)
+            {
+                bedroomWifeFootsteps = moveRoot.GetComponent<HearthActorFootsteps>();
+            }
+        }
+
+        return bedroomWifeFootsteps;
+    }
+
+    // The door clip moves her through the doorway with root motion, so she normally stands on the exit
+    // anchor already; walking a few centimetres there would only show a shuffle.
+    private bool NeedsExitWalk(Transform moveRoot, List<Transform> route)
+    {
+        if (moveRoot == null || route == null || route.Count != 1 || route[0] == null)
+        {
+            return true;
+        }
+
+        Vector3 offset = route[0].position - moveRoot.position;
+        offset.y = 0f;
+        return offset.magnitude > exitWalkSkipDistance;
     }
 
     private IEnumerator PlayOpenDoorAnimationAndTriggerDoor()
